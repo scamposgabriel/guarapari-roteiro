@@ -16,7 +16,12 @@ nav{position:fixed!important;top:auto!important;bottom:0;left:0;right:0;padding-
 .days button span{font-size:.75rem}.days button strong{font-size:1.05rem}
 .mapblock{scroll-margin-top:12px}.mapblock>label{font-weight:600;margin:10px 0 4px}
 .mapframe{display:block;margin:12px 0;height:clamp(275px,52vh,420px)}
+.countdown{display:inline-block;color:#fff;background:#0e3932;border:1px solid #ffffff52;border-radius:999px;padding:6px 13px;margin:10px 0 0;font-size:.875rem}
+.agenda-tools{padding:14px 0}.agenda-tools .actions{margin:6px 0}
+.map-pin{display:grid;place-items:center;background:#fff;color:#143b33;border:2px solid #0b6f62;border-radius:50%;font-weight:700;box-shadow:0 1px 5px #0006}
+.map-pin.current{background:#0b6f62;color:#fff}
 </style>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="anonymous">
 
-<header><div><h1>Guarapari</h1><p>11–16 de dezembro de 2026 · Guarapari e Vila Velha</p><a href="https://commons.wikimedia.org/wiki/File:MarceloMoryan_Bacutia_Guarapari_ES_(40200276914).jpg" target="_blank" rel="noopener">Bacutia · Marcelo Moryan / MTur</a></div></header>
-<nav aria-label="Seções"><div class="nav" id="nav"></div></nav><main id="main"></main><dialog id="editor"></dialog><script src="app.js"></script></html>
+<header><div><h1>Guarapari</h1><p>11–16 de dezembro de 2026 · Guarapari e Vila Velha</p><p><span class="countdown" id="countdown"></span></p><a href="https://commons.wikimedia.org/wiki/File:MarceloMoryan_Bacutia_Guarapari_ES_(40200276914).jpg" target="_blank" rel="noopener">Bacutia · Marcelo Moryan / MTur</a></div></header>
+<nav aria-label="Seções"><div class="nav" id="nav"></div></nav><main id="main"></main><dialog id="editor"></dialog><script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin="anonymous"></script><script defer src="app.js"></script></html>
