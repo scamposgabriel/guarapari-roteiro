@@ -53,7 +53,13 @@ function countdown(date){
  if(date<='2026-12-16')return 'Viagem em andamento';
  return 'Viagem encerrada';
 }
+const venuePhotos={
+ "11-2":"https://magicpin.com/brazil/Guarapari/Guarapari/Restaurant/Restaurante-Salino-Guarapari/store/294244c/photos",
+ "11-3":"https://carpasbrasil.com/",
+ "13-2":"https://restaurantguru.com.br/Cabana-Peracanga-Guarapari"
+};
 const photos={
+"11-0": ["https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6d/Orla_da_Praia_do_Morro.jpg/960px-Orla_da_Praia_do_Morro.jpg", "Prédios na orla de Guarapari", "Fabiojrsouza", "https://commons.wikimedia.org/wiki/File:Orla_da_Praia_do_Morro.jpg", "CC BY-SA 4.0", "Imagem ilustrativa · orla de Guarapari"], "13-2": ["https://thumb.wikimedia.org/wikipedia/commons/thumb/7/72/Moqueca_capixaba.jpg/960px-Moqueca_capixaba.jpg", "Moqueca capixaba em panela de barro", "Jsilvares", "https://commons.wikimedia.org/wiki/File:Moqueca_capixaba.jpg", "CC BY-SA 4.0", "Imagem ilustrativa · moqueca capixaba"],
  "13-0": [
     "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7a/Altar_mor_da_antiga_Matriz_de_Guarapari.jpg/960px-Altar_mor_da_antiga_Matriz_de_Guarapari.jpg",
     "Altar da Antiga Matriz de Guarapari",
@@ -153,9 +159,9 @@ function timed(a){return /^\d\d:\d\d$/.test(a.time)}
 function google(a){return timed(a)?'https://calendar.google.com/calendar/render?'+new URLSearchParams({action:'TEMPLATE',text:a.title,dates:times(a).join('/'),details:a.note,location:a.place||'',ctz:'America/Sao_Paulo'}):''}
 function card(a){
  const photo=photos[a.id];
- return '<article class="tripcard">'+(photo?'<img loading="lazy" src="'+esc(photo[0])+'" alt="'+esc(photo[1])+'"><a class="credit" href="'+esc(photo[3])+'" target="_blank" rel="noopener">'+esc(photo[2]+' · '+photo[4])+'</a>':'')+
+ return '<article class="tripcard">'+(photo?'<img loading="lazy" src="'+esc(photo[0])+'" alt="'+esc(photo[1])+'"><a class="credit" href="'+esc(photo[3])+'" target="_blank" rel="noopener">'+esc([photo[5],photo[2],photo[4]].filter(Boolean).join(' · '))+'</a>':'')+
  '<div class="inside"><small>'+a.time+' · '+a.category+(state.done[a.id]?' · Feito':'')+'</small><h3>'+a.title+'</h3>'+
- (a.note?'<p>'+a.note+'</p>':'')+'<div class="actions">'+route('Abrir rota no Google Maps',map(a.place))+(a.place?action('Ver no mapa','show-map',a.id):'')+action(state.done[a.id]?'Desmarcar':'Marcar feito','done',a.id)+'</div>'+
+ (a.note?'<p>'+a.note+'</p>':'')+'<div class="actions">'+route('Abrir rota no Google Maps',map(a.place))+(a.place?action('Ver no mapa','show-map',a.id):'')+link('Fotos do local',venuePhotos[a.id])+action(state.done[a.id]?'Desmarcar':'Marcar feito','done',a.id)+'</div>'+
  '<details><summary>Mais ações</summary><div class="actions">'+link('Ver detalhes',a.link)+link('Adicionar à agenda',google(a))+action('Registrar gasto','expense',a.id)+'</div></details></div></article>'
 }
 function mapView(list){
@@ -318,3 +324,4 @@ document.addEventListener('change',async e=>{
 });
 render();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
+
