@@ -46,15 +46,73 @@ const today=new Intl.DateTimeFormat('sv-SE',{timeZone:'America/Sao_Paulo'}).form
 let day=itinerary.findIndex(([d])=>'2026-12-'+d===today); if(day<0)day=1;
 let screen='Hoje', view='list', selectedMap='';
 const photos={
- '12-0':['https://midias.agazeta.com.br/2022/02/03/parque-municipal-morro-da-pescaria-na-praia-do-morro-em-guarapari-praia-do-ermitao-694937.jpg','Praia do Ermitão','A Gazeta','https://www.agazeta.com.br/es/cotidiano/praia-de-guarapari-onde-ocorreu-crime-misterioso-e-reservada-e-paradisiaca-0222'],
- '13-1':['https://cdn.thesummerhunter.com/2023/08/Vitor-Jubini_MTur_VitorJubini_PraiadaBacutia_Guarapari_ES_41584941572-scaled.jpeg','Praia da Bacutia','Vitor Jubini / MTur','https://thesummerhunter.com/guarapari-praias-sossegadas-e-refugios-pra-explorar-o-litoral-capixaba/'],
- '14-3':['https://upload.wikimedia.org/wikipedia/commons/0/0b/Convento_da_penha_ao_p%C3%A9_do_convento.jpg','Convento da Penha','Wikimedia Commons','https://commons.wikimedia.org/wiki/File:Convento_da_penha_ao_p%C3%A9_do_convento.jpg'],
- '15-1':['https://media-cdn.tripadvisor.com/media/photo-s/15/ff/3b/45/img-20181227-wa0057-largejpg.jpg','Praia de Setiba','Tripadvisor','https://www.tripadvisor.com/LocationPhotos-g26220063-Praia_de_Setiba_Guarapari_State_of_Espirito_Santo.html']
+ "14-1":["https://upload.wikimedia.org/wikipedia/commons/thumb/1/1a/Vista_de_Vila_Velha_ES_com_destaque_%C3%A0_f%C3%A1brica_da_Chocolates_Garoto.JPG/960px-Vista_de_Vila_Velha_ES_com_destaque_%C3%A0_f%C3%A1brica_da_Chocolates_Garoto.JPG","Vista da fábrica da Garoto","HVL","https://commons.wikimedia.org/wiki/File:Vista_de_Vila_Velha_ES_com_destaque_%C3%A0_f%C3%A1brica_da_Chocolates_Garoto.JPG","CC BY 3.0"],
+  "11-1": [
+    "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9c/PRAIA_DAS_CASTANHEIRAS_EM_GUARAPARI.jpg/960px-PRAIA_DAS_CASTANHEIRAS_EM_GUARAPARI.jpg",
+    "Praia das Castanheiras",
+    "Alanbl007",
+    "https://commons.wikimedia.org/wiki/File:PRAIA_DAS_CASTANHEIRAS_EM_GUARAPARI.jpg",
+    "CC BY-SA 4.0"
+  ],
+  "12-0": [
+    "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2f/PARQUE_MORRO_DA_PESCARIA%2C_PRAIA_DO_ERMITAO%2C_GUARAPARI%2C_ES.jpg/960px-PARQUE_MORRO_DA_PESCARIA%2C_PRAIA_DO_ERMITAO%2C_GUARAPARI%2C_ES.jpg",
+    "Praia do Ermitão",
+    "Wiljribeiro",
+    "https://commons.wikimedia.org/wiki/File:PARQUE_MORRO_DA_PESCARIA%2C_PRAIA_DO_ERMITAO%2C_GUARAPARI%2C_ES.jpg",
+    "CC BY-SA 4.0"
+  ],
+  "12-2": [
+    "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bf/Praia_do_Morro_2026.jpg/960px-Praia_do_Morro_2026.jpg",
+    "Praia do Morro",
+    "Gutoaz",
+    "https://commons.wikimedia.org/wiki/File:Praia_do_Morro_2026.jpg",
+    "CC BY 4.0"
+  ],
+  "13-1": [
+    "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/68/MarceloMoryan_Bacutia_Guarapari_ES_(40200276914).jpg/960px-MarceloMoryan_Bacutia_Guarapari_ES_(40200276914).jpg",
+    "Praia da Bacutia",
+    "Marcelo Moryan / MTur",
+    "https://commons.wikimedia.org/wiki/File:MarceloMoryan_Bacutia_Guarapari_ES_(40200276914).jpg",
+    "Domínio público"
+  ],
+  "13-3": [
+    "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/24/Praia_de_peracanga%2C_Guarapari%2CES.jpg/960px-Praia_de_peracanga%2C_Guarapari%2CES.jpg",
+    "Praia de Peracanga",
+    "Wiljribeiro",
+    "https://commons.wikimedia.org/wiki/File:Praia_de_peracanga%2C_Guarapari%2CES.jpg",
+    "CC BY-SA 4.0"
+  ],
+  "14-3": [
+    "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0b/Convento_da_penha_ao_p%C3%A9_do_convento.jpg/960px-Convento_da_penha_ao_p%C3%A9_do_convento.jpg",
+    "Convento da Penha",
+    "Raphael Gustavo Marques da Costa",
+    "https://commons.wikimedia.org/wiki/File:Convento_da_penha_ao_p%C3%A9_do_convento.jpg",
+    "CC BY-SA 4.0"
+  ],
+  "15-1": [
+    "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/38/Praia_de_Setiba.jpg/960px-Praia_de_Setiba.jpg",
+    "Praia de Setiba",
+    "Wellington-fer",
+    "https://commons.wikimedia.org/wiki/File:Praia_de_Setiba.jpg",
+    "Domínio público"
+  ]
 };
 const brl=n=>new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}).format(n);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const link=(label,url)=>url?'<a class="action" target="_blank" rel="noopener" href="'+esc(url)+'">'+label+'</a>':'';
-const map=p=>p&&'https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(p);
+const map=p=>p&&'https://www.google.com/maps/dir/?'+new URLSearchParams({api:'1',destination:p});
+const route=(label,url)=>url?'<a class="action" href="'+esc(url)+'">'+label+'</a>':'';
+const coordinates={
+ '11-0':[-20.674746,-40.495926], '11-1':[-20.674746,-40.495926],
+ '12-2':[-20.65731,-40.48442], '13-1':[-20.733237,-40.530454],
+ '13-3':[-20.73079,-40.52611], '14-3':[-20.32931,-40.28707],
+ '15-0':[-20.623561,-40.452332], '15-1':[-20.63528,-40.43757],
+ '15-3':[-20.63528,-40.43757]
+};
+function openStreetMap([lat,lon]){
+ const bbox=[lon-.012,lat-.008,lon+.012,lat+.008].join(',');
+ return 'https://www.openstreetmap.org/export/embed.html?'+new URLSearchParams({bbox,layer:'mapnik',marker:[lat,lon].join(',')});
+}
 const action=(label,op,id='')=>'<button data-op="'+op+'" data-id="'+id+'">'+label+'</button>';
 const total=()=>state.expenses.reduce((n,e)=>n+e.cents,0)/100;
 function save(){try{localStorage.setItem('guarapari-v1',JSON.stringify(state));return true}catch{alert('O navegador não conseguiu salvar os dados. Exporte um backup.');return false}}
@@ -62,19 +120,29 @@ function times(a){const start=new Date(a.date+'T'+a.time+':00-03:00');return [st
 function timed(a){return /^\d\d:\d\d$/.test(a.time)}
 function google(a){return timed(a)?'https://calendar.google.com/calendar/render?'+new URLSearchParams({action:'TEMPLATE',text:a.title,dates:times(a).join('/'),details:a.note,location:a.place||'',ctz:'America/Sao_Paulo'}):''}
 function card(a){
- const photo=screen==='Roteiro'&&photos[a.id];
- return '<article class="tripcard">'+(photo?'<img loading="lazy" src="'+esc(photo[0])+'" alt="'+esc(photo[1])+'"><a class="credit" href="'+esc(photo[3])+'" target="_blank" rel="noopener">'+esc(photo[2])+'</a>':'')+
+ const photo=photos[a.id];
+ return '<article class="tripcard">'+(photo?'<img loading="lazy" src="'+esc(photo[0])+'" alt="'+esc(photo[1])+'"><a class="credit" href="'+esc(photo[3])+'" target="_blank" rel="noopener">'+esc(photo[2]+' · '+photo[4])+'</a>':'')+
  '<div class="inside"><small>'+a.time+' · '+a.category+(state.done[a.id]?' · Feito':'')+'</small><h3>'+a.title+'</h3>'+
- (a.note?'<p>'+a.note+'</p>':'')+'<div class="actions">'+link('Abrir rota',map(a.place))+action(state.done[a.id]?'Desmarcar':'Marcar feito','done',a.id)+'</div>'+
+ (a.note?'<p>'+a.note+'</p>':'')+'<div class="actions">'+route('Abrir rota no Google Maps',map(a.place))+(a.place?action('Ver no mapa','show-map',a.id):'')+action(state.done[a.id]?'Desmarcar':'Marcar feito','done',a.id)+'</div>'+
  '<details><summary>Mais ações</summary><div class="actions">'+link('Ver detalhes',a.link)+link('Adicionar à agenda',google(a))+action('Registrar gasto','expense',a.id)+'</div></details></div></article>'
 }
 function mapView(list){
  const stops=list.filter(a=>a.place);
  if(!stops.length)return '<p>Os pontos de embarque ainda estão a confirmar.</p>';
  const current=stops.find(a=>a.id===selectedMap)||stops[0];
- const embed='https://maps.google.com/maps?q='+encodeURIComponent(current.place)+'&z=15&output=embed';
- const directions='https://www.google.com/maps/dir/?api=1&'+new URLSearchParams({origin:stops[0].place,destination:stops.at(-1).place,...(stops.length>2?{waypoints:stops.slice(1,-1).map(a=>a.place).join('|')}:{})});
- return '<section class="mapblock"><div class="mapstops">'+stops.map((a,i)=>'<button data-op="pin" data-id="'+a.id+'" aria-pressed="'+(a===current)+'">'+(i+1)+'. '+a.title+'</button>').join('')+'</div><iframe class="mapframe" title="Mapa de '+esc(current.title)+'" src="'+esc(embed)+'" referrerpolicy="no-referrer"></iframe><p>O mapa precisa de conexão.</p><div class="actions">'+link('Navegar até aqui',map(current.place))+(stops.length>1?link('Abrir sequência do dia',directions):'')+'</div>'+card(current)+'</section>'
+ const point=coordinates[current.id];
+ const embed=point?openStreetMap(point):'https://maps.google.com/maps?'+new URLSearchParams({q:current.place,z:'15',output:'embed'});
+ const places=[...new Set(stops.map(a=>a.place))];
+ const directions='https://www.google.com/maps/dir/?'+new URLSearchParams({
+  api:'1',origin:places[0],destination:places.at(-1),
+  ...(places.length>2?{waypoints:places.slice(1,-1).join('|')}:{})
+ });
+ return '<section class="mapblock" id="map-panel" tabindex="-1"><label for="map-stop">Parada no mapa</label>'+
+  '<select id="map-stop">'+stops.map(a=>'<option value="'+a.id+'" '+(a===current?'selected':'')+'>'+esc(a.title)+'</option>').join('')+'</select>'+
+  '<iframe class="mapframe" title="Mapa de '+esc(current.title)+'" src="'+esc(embed)+'" loading="lazy"></iframe>'+
+  '<div class="actions">'+route('Abrir rota no Google Maps',map(current.place))+
+  (places.length>1?route('Traçar percurso do dia',directions):'')+'</div>'+
+  '<p><small>Mapa interativo · '+(point?'OpenStreetMap':'Google Maps')+' · requer conexão'+(current.id==='15-0'?' · o ponto de encontro da canoa ainda precisa de confirmação':'')+'</small></p>'+card(current)+'</section>'
 }
 function render(){
  nav.innerHTML=['Hoje','Roteiro','Reservas','Gastos'].map(s=>'<button data-op="screen" data-id="'+s+'" aria-pressed="'+(s===screen)+'">'+s+'</button>').join('');
@@ -88,18 +156,18 @@ function render(){
   const label=inTrip?'Hoje, '+d+'/12':(today<'2026-12-10'?'Primeiro dia · 11/12':'Viagem encerrada · 11–16/12');
   main.innerHTML='<section class="today"><small>'+label+'</small><h2>'+(next?next.title:'Dia concluído')+'</h2>'+
    (next?'<p>'+next.time+' · '+next.category+'</p><p>'+next.note+'</p><div class="actions">'+
-    (next.link&&next.category==='Ingresso'?link('Ver ingresso',next.link):link('Como chegar',map(next.place)))+action('Marcar feito','done',next.id)+'</div>':'')+
+    (next.link&&next.category==='Ingresso'?link('Ver ingresso',next.link):route('Como chegar',map(next.place)))+action('Marcar feito','done',next.id)+'</div>':'')+
    '</section><h2>Paradas do dia</h2><ol class="timeline">'+list.map(a=>'<li><small>'+a.time+(state.done[a.id]?' · Feito':'')+'</small><strong>'+a.title+'</strong></li>').join('')+'</ol>'+
-   '<div class="actions">'+action('Ver roteiro e mapa','screen','Roteiro')+action('Onde comer','screen','Comida')+'</div>';
+   '<div class="actions">'+action('Ver roteiro','screen','Roteiro')+(next?.place?action('Ver no mapa','show-map',next.id):'')+action('Onde comer','screen','Comida')+'</div>';
  }
  if(screen==='Roteiro'){
   const [d,,title]=itinerary[day],list=all.filter(a=>a.date.endsWith('-'+d));
-  main.innerHTML='<div class="days">'+itinerary.map(([n,w],i)=>'<button data-op="day" data-id="'+i+'" aria-pressed="'+(i===day)+'">'+w+' '+n+'</button>').join('')+'</div>'+
+  main.innerHTML='<div class="days" role="group" aria-label="Dias da viagem">'+itinerary.map(([n,w],i)=>'<button data-op="day" data-id="'+i+'" aria-pressed="'+(i===day)+'"><span>'+w+'</span><strong>'+n+'</strong></button>').join('')+'</div>'+
   '<div class="dayhead"><div><h2>'+title+'</h2><p>'+list.filter(a=>state.done[a.id]).length+' de '+list.length+' paradas feitas</p></div><div class="switch"><button data-op="view" data-id="list" aria-pressed="'+(view==='list')+'">Agenda</button><button data-op="view" data-id="map" aria-pressed="'+(view==='map')+'">Mapa</button></div></div>'+
   (view==='map'?mapView(list):list.map(card).join(''))+'<div class="actions">'+action('Baixar agenda (.ics)','calendar')+'</div>';
  }
  if(screen==='Comida')main.innerHTML='<h2>Almoços e jantares</h2>'+itinerary.map(([d,w])=>{const items=all.filter(a=>a.date.endsWith('-'+d)&&a.category==='Comida');return items.length?'<h3>'+w+' '+d+'/12</h3>'+items.map(card).join(''):''}).join('');
- if(screen==='Reservas')main.innerHTML='<h2>Reservas e ingressos</h2>'+reservations.map(([id,price,title,note])=>{const a=all.find(x=>x.id===id);const status=state.bookings[id]||'A confirmar';return '<article><small>'+a.date.slice(-2)+'/12 · '+status+'</small><h3>'+title+'</h3><p>'+note+(price?' '+brl(price)+' para dois.':'')+'</p><div class="actions">'+link('Consultar',a.link)+link('Abrir rota',map(a.place))+action('Alterar status','booking',id)+action('Registrar gasto','expense',id)+'</div></article>'}).join('');
+ if(screen==='Reservas')main.innerHTML='<h2>Reservas e ingressos</h2>'+reservations.map(([id,price,title,note])=>{const a=all.find(x=>x.id===id);const status=state.bookings[id]||'A confirmar';return '<article><small>'+a.date.slice(-2)+'/12 · '+status+'</small><h3>'+title+'</h3><p>'+note+(price?' '+brl(price)+' para dois.':'')+'</p><div class="actions">'+link('Consultar',a.link)+route('Abrir rota no Google Maps',map(a.place))+action('Alterar status','booking',id)+action('Registrar gasto','expense',id)+'</div></article>'}).join('');
  if(screen==='Gastos')main.innerHTML='<h2>Gastos da viagem</h2><div class="summary">Total pago<br><strong>'+brl(total())+'</strong><p>Referências de hospedagem e atividades: '+brl(reservations.reduce((n,r)=>n+(r[1]||0),0))+' para dois. Passagens, refeições e corridas variam.</p>'+action('Registrar gasto','expense')+'</div>'+state.expenses.map(e=>'<article><small>'+esc(e.date.split('-').reverse().join('/'))+' · '+esc(e.category)+'</small><h3>'+esc(e.title)+' · '+brl(e.cents/100)+'</h3><p>'+esc(e.note)+'</p><div class="actions">'+action('Editar','edit',e.id)+action('Excluir','delete',e.id)+'</div></article>').join('')+'<div class="actions">'+action('Exportar backup','backup')+action('Importar backup','restore')+'</div><input hidden id="restore" type="file" accept=".json,application/json">';
 }
 function download(name,data,type){const url=URL.createObjectURL(new Blob([data],{type}));const a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
@@ -127,9 +195,18 @@ function calendar(){
 document.addEventListener('click',e=>{
  const b=e.target.closest('[data-op]');if(!b)return;const {op,id}=b.dataset;
  if(op==='screen'){screen=id;render();window.scrollTo(0,0)}
- if(op==='day'){day=Number(id);selectedMap='';render()}
+ if(op==='day'){
+  day=Number(id);selectedMap='';render();
+  main.querySelector('.days [aria-pressed="true"]')?.focus({preventScroll:true});
+ }
  if(op==='view'){view=id;render()}
- if(op==='pin'){selectedMap=id;render()}
+ if(op==='show-map'){
+  day=itinerary.findIndex(([date])=>date===id.split('-')[0]);
+  screen='Roteiro';view='map';selectedMap=id;render();
+  const panel=document.querySelector('#map-panel');
+  panel?.focus({preventScroll:true});
+  panel?.scrollIntoView({block:'start'});
+ }
  if(op==='done'){state.done[id]=!state.done[id];save();render();main.querySelector('[data-op="done"][data-id="'+id+'"]')?.focus()}
  if(op==='expense')expense(id,reservations.some(r=>r[0]===id)?state.expenses.find(x=>x.activity===id):null);
  if(op==='edit')expense('',state.expenses.find(x=>x.id===id));
@@ -144,6 +221,11 @@ document.addEventListener('click',e=>{
  if(op==='restore')document.querySelector('#restore').click()
 });
 document.addEventListener('change',async e=>{
+ if(e.target.id==='map-stop'){
+  selectedMap=e.target.value;render();
+  document.querySelector('#map-stop')?.focus({preventScroll:true});
+  return;
+ }
  if(e.target.id!=='restore'||!e.target.files.length)return;
  try{
   const d=JSON.parse(await e.target.files[0].text());
