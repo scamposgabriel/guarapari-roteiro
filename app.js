@@ -1,0 +1,158 @@
+const itinerary = [
+['10','Qui','Embarque',[
+['Noite','Ônibus de ida','Transporte','Horário e ponto de embarque a confirmar. Chegada na sexta cedo.','', 'https://www.buser.com.br/onibus/quinta-feira/rio-de-janeiro-rj/guarapari-es']]],
+['11','Sex','Centro e orla',[
+['Manhã','Chegada e malas','Hospedagem','Airbnb no Centro entre Castanheiras e Areia Preta. Guarda-volumes a confirmar.','Praia das Castanheiras Guarapari','https://www.airbnb.com.br/rooms/1794953465166427610?check_in=2026-12-11&check_out=2026-12-16&adults=2'],
+['10:00','Moda, ímãs e souvenirs','Compras','Av. Dr. Roberto Calmon e Praça de Artesanato no calçadão de Castanheiras.','Praia das Castanheiras Guarapari'],
+['12:30','Almoço no Salino','Comida','Self-service no Centro.','Salino Guarapari'],
+['19:30','Jantar no Carpas','Comida','Japonês para quem gosta. Conferir opções quentes no cardápio.','Carpas Japanese Drinks Guarapari','https://carpasbrasil.com/']]],
+['12','Sáb','Ermitão e Praia do Morro',[
+['08:30','Trilha até o Ermitão','Ingresso','Entrada publicada das 7h às 16h. Retorno até 17h. R$ 10 para dois como referência. Levar dinheiro.','Parque Natural Municipal Morro da Pescaria Guarapari','https://www.youtube.com/watch?v=MiULafk_QIg'],
+['12:30','Almoço no Filet','Comida','Av. Praiana, 1229.','Filet Bar e Restaurante Guarapari'],
+['Tarde','Praia do Morro','Passeio','Praia e calçadão.','Praia do Morro Guarapari'],
+['Noite','Jantar no Canecão','Comida','Opções quentes. Ika Poke no Centro fica como alternativa.','Canecão Grill Guarapari','https://canecaogrill.com.br/']]],
+['13','Dom','Missa e Enseada Azul',[
+['09:00','Missa na Antiga Matriz','Passeio','Horário regular publicado. Reconfirmar na semana.','Antiga Matriz Nossa Senhora da Conceição Guarapari'],
+['Manhã','Praia da Bacutia','Passeio','Praia dos Padres como parada extra.','Praia da Bacutia Guarapari'],
+['12:30','Moqueca na Cabana Peracanga','Comida','Almoço para dois.','Cabana Peracanga Guarapari'],
+['Tarde','Praia de Peracanga','Passeio','','Praia de Peracanga Guarapari']]],
+['14','Seg','Vila Velha',[
+['08:30','Uber para Vila Velha','Transporte','Saída sugerida se o ingresso das 10h for confirmado.','Museu Garoto Vila Velha'],
+['10:00','Chocotour Garoto','Ingresso','Museu, café e loja. R$ 70 para dois como referência. Vagas e tarifa a confirmar.','Museu Garoto Vila Velha','https://bileto.sympla.com.br/event/114042'],
+['12:30','Almoço na Praia da Costa','Comida','','Praia da Costa Vila Velha'],
+['14:00','Convento da Penha','Passeio','Missa às 15h30 no horário publicado.','Convento da Penha Vila Velha','https://conventodapenha.org.br/horarios-de-funcionamento/']]],
+['15','Ter','Canoa e Setiba',[
+['06:15','Canoa em Santa Mônica','Passeio','Duas vagas a confirmar. R$ 100 para dois como referência de outra sessão. Confirmar colete, ponto e duração.','Praia de Santa Mônica Guarapari','https://wa.me/5527992425206'],
+['Manhã','Café e Praia de Setiba','Passeio','Três Praias via Adventistas como alternativa.','Praia de Setiba Guarapari'],
+['12:30','Almoço em Setiba','Comida','Bosque de Setiba é uma opção perto da região.','Bosque de Setiba Restaurante Guarapari','https://restauranteguarapari.com.br/'],
+['Tarde','Tempo livre em Setiba','Passeio','','Praia de Setiba Guarapari']]],
+['16','Qua','Volta',[
+['Manhã','Checkout','Hospedagem','Confirmar horário com a anfitriã.'],
+['A confirmar','Ônibus de volta','Transporte','Se a saída for tarde, último passeio pela orla.','Rodoshopping Guarapari']]]
+];
+const all = itinerary.flatMap(([day,,,items]) => items.map(([time,title,category,note,place,link],i)=>({id:day+'-'+i,date:'2026-12-'+day,time,title,category,note,place,link})));
+const reservations=[
+['11-0',921,'Airbnb · 11 a 16/12','Preço exibido no anúncio. Confirmar chegada cedo e cancelamento.'],
+['10-0',null,'Passagens · ida e volta','Embarque em 10/12 e retorno em 16/12.'],
+['12-0',10,'Parque Morro da Pescaria','Taxa para duas pessoas.'],
+['14-1',70,'Chocotour Garoto','Referência de reportagem.'],
+['15-0',100,'Canoa havaiana','Referência de uma sessão de sábado.']
+];
+const main=document.querySelector('#main'), nav=document.querySelector('#nav'), editor=document.querySelector('#editor');
+const empty=()=>({done:{},bookings:{},expenses:[]});
+let state=empty();
+try {state=JSON.parse(localStorage.getItem('guarapari-v1'))||empty()} catch {}
+const today=new Intl.DateTimeFormat('sv-SE',{timeZone:'America/Sao_Paulo'}).format(new Date());
+let day=itinerary.findIndex(([d])=>'2026-12-'+d===today); if(day<0)day=1;
+let screen='Hoje', view='list', selectedMap='';
+const photos={
+ '12-0':['https://midias.agazeta.com.br/2022/02/03/parque-municipal-morro-da-pescaria-na-praia-do-morro-em-guarapari-praia-do-ermitao-694937.jpg','Praia do Ermitão','A Gazeta','https://www.agazeta.com.br/es/cotidiano/praia-de-guarapari-onde-ocorreu-crime-misterioso-e-reservada-e-paradisiaca-0222'],
+ '13-1':['https://cdn.thesummerhunter.com/2023/08/Vitor-Jubini_MTur_VitorJubini_PraiadaBacutia_Guarapari_ES_41584941572-scaled.jpeg','Praia da Bacutia','Vitor Jubini / MTur','https://thesummerhunter.com/guarapari-praias-sossegadas-e-refugios-pra-explorar-o-litoral-capixaba/'],
+ '14-3':['https://upload.wikimedia.org/wikipedia/commons/0/0b/Convento_da_penha_ao_p%C3%A9_do_convento.jpg','Convento da Penha','Wikimedia Commons','https://commons.wikimedia.org/wiki/File:Convento_da_penha_ao_p%C3%A9_do_convento.jpg'],
+ '15-1':['https://media-cdn.tripadvisor.com/media/photo-s/15/ff/3b/45/img-20181227-wa0057-largejpg.jpg','Praia de Setiba','Tripadvisor','https://www.tripadvisor.com/LocationPhotos-g26220063-Praia_de_Setiba_Guarapari_State_of_Espirito_Santo.html']
+};
+const brl=n=>new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}).format(n);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const link=(label,url)=>url?'<a class="action" target="_blank" rel="noopener" href="'+esc(url)+'">'+label+'</a>':'';
+const map=p=>p&&'https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(p);
+const action=(label,op,id='')=>'<button data-op="'+op+'" data-id="'+id+'">'+label+'</button>';
+const total=()=>state.expenses.reduce((n,e)=>n+e.cents,0)/100;
+function save(){try{localStorage.setItem('guarapari-v1',JSON.stringify(state));return true}catch{alert('O navegador não conseguiu salvar os dados. Exporte um backup.');return false}}
+function times(a){const start=new Date(a.date+'T'+a.time+':00-03:00');return [start,new Date(+start+3600000)].map(t=>t.toISOString().replace(/[-:]|\.\d{3}/g,''))}
+function timed(a){return /^\d\d:\d\d$/.test(a.time)}
+function google(a){return timed(a)?'https://calendar.google.com/calendar/render?'+new URLSearchParams({action:'TEMPLATE',text:a.title,dates:times(a).join('/'),details:a.note,location:a.place||'',ctz:'America/Sao_Paulo'}):''}
+function card(a){
+ const photo=screen==='Roteiro'&&photos[a.id];
+ return '<article class="tripcard">'+(photo?'<img loading="lazy" src="'+esc(photo[0])+'" alt="'+esc(photo[1])+'"><a class="credit" href="'+esc(photo[3])+'" target="_blank" rel="noopener">'+esc(photo[2])+'</a>':'')+
+ '<div class="inside"><small>'+a.time+' · '+a.category+(state.done[a.id]?' · Feito':'')+'</small><h3>'+a.title+'</h3>'+
+ (a.note?'<p>'+a.note+'</p>':'')+'<div class="actions">'+link('Abrir rota',map(a.place))+action(state.done[a.id]?'Desmarcar':'Marcar feito','done',a.id)+'</div>'+
+ '<details><summary>Mais ações</summary><div class="actions">'+link('Ver detalhes',a.link)+link('Adicionar à agenda',google(a))+action('Registrar gasto','expense',a.id)+'</div></details></div></article>'
+}
+function mapView(list){
+ const stops=list.filter(a=>a.place);
+ if(!stops.length)return '<p>Os pontos de embarque ainda estão a confirmar.</p>';
+ const current=stops.find(a=>a.id===selectedMap)||stops[0];
+ const embed='https://maps.google.com/maps?q='+encodeURIComponent(current.place)+'&z=15&output=embed';
+ const directions='https://www.google.com/maps/dir/?api=1&'+new URLSearchParams({origin:stops[0].place,destination:stops.at(-1).place,...(stops.length>2?{waypoints:stops.slice(1,-1).map(a=>a.place).join('|')}:{})});
+ return '<section class="mapblock"><div class="mapstops">'+stops.map((a,i)=>'<button data-op="pin" data-id="'+a.id+'" aria-pressed="'+(a===current)+'">'+(i+1)+'. '+a.title+'</button>').join('')+'</div><iframe class="mapframe" title="Mapa de '+esc(current.title)+'" src="'+esc(embed)+'" referrerpolicy="no-referrer"></iframe><p>O mapa precisa de conexão.</p><div class="actions">'+link('Navegar até aqui',map(current.place))+(stops.length>1?link('Abrir sequência do dia',directions):'')+'</div>'+card(current)+'</section>'
+}
+function render(){
+ nav.innerHTML=['Hoje','Roteiro','Reservas','Gastos'].map(s=>'<button data-op="screen" data-id="'+s+'" aria-pressed="'+(s===screen)+'">'+s+'</button>').join('');
+ if(screen==='Hoje'){
+  const inTrip=itinerary.some(([d])=>today==='2026-12-'+d);
+  const d=inTrip?today.slice(-2):'11';
+  const list=all.filter(a=>a.date.endsWith('-'+d));
+  const clock=new Intl.DateTimeFormat('en-GB',{timeZone:'America/Sao_Paulo',hour:'2-digit',minute:'2-digit'}).format(new Date());
+  const open=list.filter(a=>!state.done[a.id]);
+  const next=(inTrip&&open.find(a=>timed(a)&&a.time>=clock))||open[0];
+  const label=inTrip?'Hoje, '+d+'/12':(today<'2026-12-10'?'Primeiro dia · 11/12':'Viagem encerrada · 11–16/12');
+  main.innerHTML='<section class="today"><small>'+label+'</small><h2>'+(next?next.title:'Dia concluído')+'</h2>'+
+   (next?'<p>'+next.time+' · '+next.category+'</p><p>'+next.note+'</p><div class="actions">'+
+    (next.link&&next.category==='Ingresso'?link('Ver ingresso',next.link):link('Como chegar',map(next.place)))+action('Marcar feito','done',next.id)+'</div>':'')+
+   '</section><h2>Paradas do dia</h2><ol class="timeline">'+list.map(a=>'<li><small>'+a.time+(state.done[a.id]?' · Feito':'')+'</small><strong>'+a.title+'</strong></li>').join('')+'</ol>'+
+   '<div class="actions">'+action('Ver roteiro e mapa','screen','Roteiro')+action('Onde comer','screen','Comida')+'</div>';
+ }
+ if(screen==='Roteiro'){
+  const [d,,title]=itinerary[day],list=all.filter(a=>a.date.endsWith('-'+d));
+  main.innerHTML='<div class="days">'+itinerary.map(([n,w],i)=>'<button data-op="day" data-id="'+i+'" aria-pressed="'+(i===day)+'">'+w+' '+n+'</button>').join('')+'</div>'+
+  '<div class="dayhead"><div><h2>'+title+'</h2><p>'+list.filter(a=>state.done[a.id]).length+' de '+list.length+' paradas feitas</p></div><div class="switch"><button data-op="view" data-id="list" aria-pressed="'+(view==='list')+'">Agenda</button><button data-op="view" data-id="map" aria-pressed="'+(view==='map')+'">Mapa</button></div></div>'+
+  (view==='map'?mapView(list):list.map(card).join(''))+'<div class="actions">'+action('Baixar agenda (.ics)','calendar')+'</div>';
+ }
+ if(screen==='Comida')main.innerHTML='<h2>Almoços e jantares</h2>'+itinerary.map(([d,w])=>{const items=all.filter(a=>a.date.endsWith('-'+d)&&a.category==='Comida');return items.length?'<h3>'+w+' '+d+'/12</h3>'+items.map(card).join(''):''}).join('');
+ if(screen==='Reservas')main.innerHTML='<h2>Reservas e ingressos</h2>'+reservations.map(([id,price,title,note])=>{const a=all.find(x=>x.id===id);const status=state.bookings[id]||'A confirmar';return '<article><small>'+a.date.slice(-2)+'/12 · '+status+'</small><h3>'+title+'</h3><p>'+note+(price?' '+brl(price)+' para dois.':'')+'</p><div class="actions">'+link('Consultar',a.link)+link('Abrir rota',map(a.place))+action('Alterar status','booking',id)+action('Registrar gasto','expense',id)+'</div></article>'}).join('');
+ if(screen==='Gastos')main.innerHTML='<h2>Gastos da viagem</h2><div class="summary">Total pago<br><strong>'+brl(total())+'</strong><p>Referências de hospedagem e atividades: '+brl(reservations.reduce((n,r)=>n+(r[1]||0),0))+' para dois. Passagens, refeições e corridas variam.</p>'+action('Registrar gasto','expense')+'</div>'+state.expenses.map(e=>'<article><small>'+esc(e.date.split('-').reverse().join('/'))+' · '+esc(e.category)+'</small><h3>'+esc(e.title)+' · '+brl(e.cents/100)+'</h3><p>'+esc(e.note)+'</p><div class="actions">'+action('Editar','edit',e.id)+action('Excluir','delete',e.id)+'</div></article>').join('')+'<div class="actions">'+action('Exportar backup','backup')+action('Importar backup','restore')+'</div><input hidden id="restore" type="file" accept=".json,application/json">';
+}
+function download(name,data,type){const url=URL.createObjectURL(new Blob([data],{type}));const a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
+const categories=['Comida','Ingresso','Hospedagem','Transporte','Compras','Passeio','Outros'];
+function expense(id,existing){
+ const a=all.find(x=>x.id===id), group=reservations.find(r=>r[0]===id);
+ const item=existing||{date:a?.date||'2026-12-'+itinerary[day][0],title:a?.title||'',category:a?.category||'Comida',note:'',cents:null};
+ editor.innerHTML='<form><h2>'+ (existing?'Editar gasto':'Registrar gasto')+'</h2><label>Local ou descrição<input name="title" required maxlength="120" value="'+esc(item.title)+'"></label><label>Data<input name="date" type="date" required value="'+esc(item.date)+'"></label><label>Categoria<select name="category">'+categories.map(c=>'<option '+(c===item.category?'selected':'')+'>'+c+'</option>').join('')+'</select></label><label>Valor pago pelos dois<input name="amount" required inputmode="decimal" placeholder="0,00" value="'+(item.cents==null?'':(item.cents/100).toFixed(2).replace('.',','))+'"></label><label>Prato ou observação<input name="note" maxlength="250" value="'+esc(item.note)+'"></label><p id="notice" role="status"></p><div class="actions"><button class="primary">Salvar gasto</button><button type="button" data-op="close">Cancelar</button></div></form>';
+ editor.querySelector('form').onsubmit=e=>{
+  e.preventDefault();const d=Object.fromEntries(new FormData(e.target));const value=d.amount.trim();const cents=Math.round(Number(value.replace(',','.'))*100);
+  if(!/^\d{1,7}([,.]\d{1,2})?$/.test(value)||cents<=0||!d.title.trim()){editor.querySelector('#notice').textContent='Preencha a descrição e um valor maior que zero.';return}
+  const record={id:existing?.id||Date.now().toString(36),date:d.date,title:d.title.trim(),category:d.category,note:d.note,cents,activity:id||existing?.activity||''};
+  const previous=existing|| (group&&state.expenses.find(x=>x.activity===id));
+  state.expenses=previous?state.expenses.map(x=>x.id===previous.id?{...record,id:x.id}:x):[...state.expenses,record];
+  save();editor.close();render();
+ };editor.showModal()
+}
+function calendar(){
+ const escape=s=>String(s||'').replace(/\\/g,'\\\\').replace(/\r?\n/g,'\\n').replace(/[;,]/g,'\\$&');
+ const fold=line=>{let output='',size=0;for(const character of line){const length=new TextEncoder().encode(character).length;if(size+length>75){output+='\r\n ';size=1}output+=character;size+=length}return output};
+ const stamp=new Date().toISOString().replace(/[-:]|\.\d{3}/g,'');
+ const lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Guarapari//Roteiro//PT-BR',...all.filter(timed).flatMap(a=>{const [start,end]=times(a);return ['BEGIN:VEVENT','UID:'+a.id+'-2026@guarapari-roteiro','DTSTAMP:'+stamp,'DTSTART:'+start,'DTEND:'+end,'SUMMARY:'+escape(a.title),'LOCATION:'+escape(a.place),'DESCRIPTION:'+escape(a.note),'END:VEVENT']}),'END:VCALENDAR',''];
+ download('guarapari.ics',lines.map(fold).join('\r\n'),'text/calendar;charset=utf-8');
+}
+document.addEventListener('click',e=>{
+ const b=e.target.closest('[data-op]');if(!b)return;const {op,id}=b.dataset;
+ if(op==='screen'){screen=id;render();window.scrollTo(0,0)}
+ if(op==='day'){day=Number(id);selectedMap='';render()}
+ if(op==='view'){view=id;render()}
+ if(op==='pin'){selectedMap=id;render()}
+ if(op==='done'){state.done[id]=!state.done[id];save();render();main.querySelector('[data-op="done"][data-id="'+id+'"]')?.focus()}
+ if(op==='expense')expense(id,reservations.some(r=>r[0]===id)?state.expenses.find(x=>x.activity===id):null);
+ if(op==='edit')expense('',state.expenses.find(x=>x.id===id));
+ if(op==='close')editor.close();
+ if(op==='delete'&&confirm('Excluir este gasto?')){state.expenses=state.expenses.filter(x=>x.id!==id);save();render()}
+ if(op==='booking'){
+  editor.innerHTML='<form><h2>Status da reserva</h2><label>Status<select name="status">'+['A confirmar','Reservado','Pago','Concluído'].map(x=>'<option '+(x===(state.bookings[id]||'A confirmar')?'selected':'')+'>'+x+'</option>').join('')+'</select></label><div class="actions"><button class="primary">Salvar</button><button type="button" data-op="close">Cancelar</button></div></form>';
+  editor.querySelector('form').onsubmit=ev=>{ev.preventDefault();state.bookings[id]=new FormData(ev.target).get('status');save();editor.close();render()};editor.showModal()
+ }
+ if(op==='calendar')calendar();
+ if(op==='backup')download('guarapari-backup.json',JSON.stringify({version:1,...state},null,2),'application/json');
+ if(op==='restore')document.querySelector('#restore').click()
+});
+document.addEventListener('change',async e=>{
+ if(e.target.id!=='restore'||!e.target.files.length)return;
+ try{
+  const d=JSON.parse(await e.target.files[0].text());
+  if(d.version!==1||!d.done||!d.bookings||!Array.isArray(d.expenses)||!d.expenses.every(x=>x&&Number.isSafeInteger(x.cents)&&x.cents>0&&['id','title','date','category','note'].every(k=>typeof x[k]==='string')))throw Error();
+  if(confirm('Substituir os registros deste aparelho pelo backup?')){
+   state={done:Object.fromEntries(all.map(a=>[a.id,d.done[a.id]===true])),bookings:Object.fromEntries(reservations.map(([id])=>[id,['Reservado','Pago','Concluído'].includes(d.bookings[id])?d.bookings[id]:'A confirmar'])),expenses:d.expenses.map((x,i)=>({...x,id:'import-'+i}))};save();render()
+  }
+ }catch{alert('Arquivo de backup inválido.')}
+ e.target.value=''
+});
+render();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
