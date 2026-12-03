@@ -1,8 +1,8 @@
 const itinerary = [
 ['10','Qui','Embarque',[
-['Noite','Ônibus de ida','Transporte','Horário e ponto de embarque a confirmar. Chegada na sexta cedo.','', 'https://www.buser.com.br/onibus/quinta-feira/rio-de-janeiro-rj/guarapari-es']]],
+['22:00','Ônibus de ida · Itapemirim','Transporte','Passagens compradas. Saída em 10/12 às 22h; chegada em 11/12 às 5h50. Ponto de embarque a conferir no bilhete.','', 'https://www.itapemirim.com.br/']]],
 ['11','Sex','Centro e orla',[
-['Manhã','Chegada e malas','Hospedagem','Airbnb no Centro entre Castanheiras e Areia Preta. Guarda-volumes a confirmar.','Praia das Castanheiras Guarapari','https://www.airbnb.com.br/rooms/1794953465166427610?check_in=2026-12-11&check_out=2026-12-16&adults=2'],
+['Manhã','Chegada e malas','Hospedagem','Airbnb MiraSena, Areia Preta, confirmado de 11 a 16/12 para dois. Chegada às 5h50; guarda-volumes a confirmar.','Praia das Castanheiras Guarapari','https://www.airbnb.com.br/rooms/1579852142087447973?check_in=2026-12-11&check_out=2026-12-16&adults=2'],
 ['10:00','Moda, ímãs e souvenirs','Compras','Av. Dr. Roberto Calmon e Praça de Artesanato no calçadão de Castanheiras.','Praia das Castanheiras Guarapari'],
 ['12:30','Almoço no Salino','Comida','Self-service no Centro.','Salino Guarapari'],
 ['19:30','Jantar no Carpas','Comida','Japonês para quem gosta. Conferir opções quentes no cardápio.','Carpas Japanese Drinks Guarapari','https://carpasbrasil.com/']]],
@@ -32,16 +32,30 @@ const itinerary = [
 ];
 const all = itinerary.flatMap(([day,,,items]) => items.map(([time,title,category,note,place,link],i)=>({id:day+'-'+i,date:'2026-12-'+day,time,title,category,note,place,link})));
 const reservations=[
-['11-0',921,'Airbnb · 11 a 16/12','Preço exibido no anúncio. Confirmar chegada cedo e cancelamento.'],
-['10-0',null,'Passagens · ida e volta','Embarque em 10/12 e retorno em 16/12.'],
+['11-0',1258,'Airbnb MiraSena · 11 a 16/12','Pago em 02/12/2026. 6x de R$ 209,67 para dois. Confirmar chegada cedo.'],
+['10-0',1211.24,'Passagens Itapemirim · ida e volta','Compra confirmada em 03/12/2026 (data do comprovante a validar). 5x de R$ 242,25 para dois. Embarque em 10/12 e retorno em 16/12.'],
 ['12-0',10,'Parque Morro da Pescaria','Taxa para duas pessoas.'],
 ['14-1',70,'Chocotour Garoto','Referência de reportagem.'],
 ['15-0',100,'Canoa havaiana','Referência de uma sessão de sábado.']
 ];
 const main=document.querySelector('#main'), nav=document.querySelector('#nav'), editor=document.querySelector('#editor');
+const confirmedPurchases=[
+ {id:'confirmed-airbnb',activity:'11-0',date:'2026-12-02',title:'Airbnb MiraSena',category:'Hospedagem',note:'6x R$ 209,67 para dois',cents:125800},
+ {id:'confirmed-bus',activity:'10-0',date:'2026-12-03',title:'Passagens Itapemirim',category:'Transporte',note:'5x R$ 242,25 para dois; data da compra a validar',cents:121124}
+];
 const empty=()=>({done:{},bookings:{},expenses:[]});
+function seedPurchases(){
+ if(state.confirmedPurchasesV1)return;
+ for(const purchase of confirmedPurchases){
+  state.bookings[purchase.activity]=state.bookings[purchase.activity]==='Concluído'?'Concluído':'Pago';
+  if(!state.expenses.some(e=>e.activity===purchase.activity||e.id===purchase.id||(e.cents===purchase.cents&&e.category===purchase.category)))state.expenses.push({...purchase});
+ }
+ state.confirmedPurchasesV1=true;
+ try{localStorage.setItem('guarapari-v1',JSON.stringify(state))}catch{}
+}
 let state=empty();
 try {state=JSON.parse(localStorage.getItem('guarapari-v1'))||empty()} catch {}
+seedPurchases();
 const today=new Intl.DateTimeFormat('sv-SE',{timeZone:'America/Sao_Paulo'}).format(new Date());
 let day=itinerary.findIndex(([d])=>'2026-12-'+d===today); if(day<0)day=1;
 let screen='Hoje', view='list', selectedMap='';
@@ -154,7 +168,7 @@ function openStreetMap([lat,lon]){
 const action=(label,op,id='')=>'<button data-op="'+op+'" data-id="'+id+'">'+label+'</button>';
 const total=()=>state.expenses.reduce((n,e)=>n+e.cents,0)/100;
 function save(){try{localStorage.setItem('guarapari-v1',JSON.stringify(state));return true}catch{alert('O navegador não conseguiu salvar os dados. Exporte um backup.');return false}}
-function times(a){const start=new Date(a.date+'T'+a.time+':00-03:00');return [start,new Date(+start+3600000)].map(t=>t.toISOString().replace(/[-:]|\.\d{3}/g,''))}
+function times(a){const start=new Date(a.date+'T'+a.time+':00-03:00');return [start,new Date(+start+(a.id==='10-0'?470:60)*60000)].map(t=>t.toISOString().replace(/[-:]|\.\d{3}/g,''))}
 function timed(a){return /^\d\d:\d\d$/.test(a.time)}
 function google(a){return timed(a)?'https://calendar.google.com/calendar/render?'+new URLSearchParams({action:'TEMPLATE',text:a.title,dates:times(a).join('/'),details:a.note,location:a.place||'',ctz:'America/Sao_Paulo'}):''}
 function card(a){
@@ -247,7 +261,7 @@ function render(){
  }
  if(screen==='Comida')main.innerHTML='<h2>Almoços e jantares</h2>'+itinerary.map(([d,w])=>{const items=all.filter(a=>a.date.endsWith('-'+d)&&a.category==='Comida');return items.length?'<h3>'+w+' '+d+'/12</h3>'+items.map(card).join(''):''}).join('');
  if(screen==='Reservas')main.innerHTML='<h2>Reservas e ingressos</h2>'+reservations.map(([id,price,title,note])=>{const a=all.find(x=>x.id===id);const status=state.bookings[id]||'A confirmar';return '<article><small>'+a.date.slice(-2)+'/12 · '+status+'</small><h3>'+title+'</h3><p>'+note+(price?' '+brl(price)+' para dois.':'')+'</p><div class="actions">'+link('Consultar',a.link)+route('Abrir rota no Google Maps',map(a.place))+action('Alterar status','booking',id)+action('Registrar gasto','expense',id)+'</div></article>'}).join('');
- if(screen==='Gastos')main.innerHTML='<h2>Gastos da viagem</h2><div class="summary">Total pago<br><strong>'+brl(total())+'</strong><p>Referências de hospedagem e atividades: '+brl(reservations.reduce((n,r)=>n+(r[1]||0),0))+' para dois. Passagens, refeições e corridas variam.</p>'+action('Registrar gasto','expense')+'</div>'+state.expenses.map(e=>'<article><small>'+esc(e.date.split('-').reverse().join('/'))+' · '+esc(e.category)+'</small><h3>'+esc(e.title)+' · '+brl(e.cents/100)+'</h3><p>'+esc(e.note)+'</p><div class="actions">'+action('Editar','edit',e.id)+action('Excluir','delete',e.id)+'</div></article>').join('')+'<div class="actions">'+action('Exportar backup','backup')+action('Importar backup','restore')+'</div><input hidden id="restore" type="file" accept=".json,application/json">';
+ if(screen==='Gastos')main.innerHTML='<h2>Gastos da viagem</h2><div class="summary">Total pago<br><strong>'+brl(total())+'</strong><p>Hospedagem e passagens confirmadas: R$ 2.469,24 para dois (R$ 1.234,62 por pessoa). Atividades estimadas: R$ 180,00; refeições e corridas variam.</p><p><strong>Parcelas por pessoa</strong><br>Jan–mai/2027: R$ 225,96/mês<br>Jun/2027: R$ 104,84<br><small>Projeção com primeira fatura em janeiro; confirmar fechamento do cartão. Ajustes de centavos possíveis.</small></p>'+action('Registrar gasto','expense')+'</div>'+state.expenses.map(e=>'<article><small>'+esc(e.date.split('-').reverse().join('/'))+' · '+esc(e.category)+'</small><h3>'+esc(e.title)+' · '+brl(e.cents/100)+'</h3><p>'+esc(e.note)+'</p><div class="actions">'+action('Editar','edit',e.id)+action('Excluir','delete',e.id)+'</div></article>').join('')+'<div class="actions">'+action('Exportar backup','backup')+action('Importar backup','restore')+'</div><input hidden id="restore" type="file" accept=".json,application/json">';
 }
 function download(name,data,type){const url=URL.createObjectURL(new Blob([data],{type}));const a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
 const categories=['Comida','Ingresso','Hospedagem','Transporte','Compras','Passeio','Outros'];
@@ -317,7 +331,7 @@ document.addEventListener('change',async e=>{
   const d=JSON.parse(await e.target.files[0].text());
   if(d.version!==1||!d.done||!d.bookings||!Array.isArray(d.expenses)||!d.expenses.every(x=>x&&Number.isSafeInteger(x.cents)&&x.cents>0&&['id','title','date','category','note'].every(k=>typeof x[k]==='string')))throw Error();
   if(confirm('Substituir os registros deste aparelho pelo backup?')){
-   state={done:Object.fromEntries(all.map(a=>[a.id,d.done[a.id]===true])),bookings:Object.fromEntries(reservations.map(([id])=>[id,['Reservado','Pago','Concluído'].includes(d.bookings[id])?d.bookings[id]:'A confirmar'])),expenses:d.expenses.map((x,i)=>({...x,id:'import-'+i}))};save();render()
+   state={done:Object.fromEntries(all.map(a=>[a.id,d.done[a.id]===true])),bookings:Object.fromEntries(reservations.map(([id])=>[id,['Reservado','Pago','Concluído'].includes(d.bookings[id])?d.bookings[id]:'A confirmar'])),expenses:d.expenses.map((x,i)=>({...x,id:'import-'+i})),confirmedPurchasesV1:d.confirmedPurchasesV1===true};seedPurchases();save();render()
   }
  }catch{alert('Arquivo de backup inválido.')}
  e.target.value=''
