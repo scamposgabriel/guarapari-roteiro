@@ -2,37 +2,38 @@ const itinerary = [
 ['10','Qui','Embarque',[
 ['22:00','Ônibus de ida · Itapemirim','Transporte','Passagens compradas. Saída em 10/12 às 22h; chegada em 11/12 às 5h50. Ponto de embarque a conferir no bilhete.','', 'https://www.itapemirim.com.br/']]],
 ['11','Sex','Centro e orla',[
-['Manhã','Chegada e malas','Hospedagem','Airbnb MiraSena, Areia Preta, confirmado de 11 a 16/12 para dois. Chegada às 5h50; guarda-volumes a confirmar.','Praia das Castanheiras Guarapari','https://www.airbnb.com.br/rooms/1758008767749661883?check_in=2026-12-11&check_out=2026-12-16&adults=2'],
-['10:00','Moda, ímãs e souvenirs','Compras','Av. Dr. Roberto Calmon e Praça de Artesanato no calçadão de Castanheiras.','Praia das Castanheiras Guarapari'],
-['12:30','Almoço no Salino','Comida','Self-service no Centro.','Salino Guarapari'],
-['19:30','Jantar no Carpas','Comida','Japonês para quem gosta. Conferir opções quentes no cardápio.','Carpas Japanese Drinks Guarapari','https://carpasbrasil.com/']]],
+['Manhã','Chegada e malas','Hospedagem','Airbnb MiraSena, Areia Preta, confirmado de 11 a 16/12 para dois. Chegada às 5h50; guarda-volumes a confirmar. Check-in às 14h, checkout em 16/12 às 11h.','Praia das Castanheiras Guarapari','https://www.airbnb.com.br/rooms/1758008767749661883?check_in=2026-12-11&check_out=2026-12-16&adults=2'],
+['Manhã','Castanheiras, Namorados e Centro','Passeio','Praias vizinhas, passeio pela orla e comércio. Areia Preta também fica na região.','Praia das Castanheiras Guarapari'],
+['12:00','Almoço no Centro · a escolher','Comida','Restaurante em aberto; não há reserva.',''],
+['Noite','Jantar · a escolher','Comida','Carpas é uma opção, não compromisso. Conferir cardápio e decidir juntos.','', 'https://carpasbrasil.com/'],['14:00','Check-in no Airbnb','Hospedagem','Horário confirmado na reserva.']]],
 ['12','Sáb','Ermitão e Praia do Morro',[
-['08:30','Trilha até o Ermitão','Ingresso','Entrada publicada das 7h às 16h. Retorno até 17h. R$ 10 para dois como referência. Levar dinheiro.','Parque Natural Municipal Morro da Pescaria Guarapari','https://www.youtube.com/watch?v=MiULafk_QIg'],
-['12:30','Almoço no Filet','Comida','Av. Praiana, 1229.','Filet Bar e Restaurante Guarapari'],
+['08:30','Trilha até o Ermitão','Ingresso','Entrada no final da Praia do Morro; trilha até a Praia do Ermitão, com mirantes e retorno pelo mesmo caminho. Cerca de 1h de caminhada ida e volta, sem paradas. Entrada publicada 7h–16h. R$ 10 para dois como referência. Tênis, água e roupa de banho.','Parque Natural Municipal Morro da Pescaria Guarapari','https://www.youtube.com/watch?v=MiULafk_QIg'],
+['12:30','Almoço · a escolher','Comida','Kebab’s Praia é uma opção indicada pelo viajante, na entrada do parque. Conferir cardápio; não reservado. Telefone (27) 99940-4045.','Kebab’s Praia, Entrada Morro da Pescaria, Guarapari','https://restaurantguru.com.br/Kebabs-Praia-Guarapari/menu'],
 ['Tarde','Praia do Morro','Passeio','Praia e calçadão.','Praia do Morro Guarapari'],
-['Noite','Jantar no Canecão','Comida','Opções quentes. Ika Poke no Centro fica como alternativa.','Canecão Grill Guarapari','https://canecaogrill.com.br/']]],
+['Noite','Jantar · a escolher','Comida','Sem restaurante definido. Kebab’s também pode ser opção à noite.','']]],
 ['13','Dom','Missa e Enseada Azul',[
-['09:00','Missa na Antiga Matriz','Passeio','Horário regular publicado. Reconfirmar na semana.','Antiga Matriz Nossa Senhora da Conceição Guarapari'],
-['Manhã','Praia da Bacutia','Passeio','Praia dos Padres como parada extra.','Praia da Bacutia Guarapari'],
-['12:30','Moqueca na Cabana Peracanga','Comida','Almoço para dois.','Cabana Peracanga Guarapari'],
-['Tarde','Praia de Peracanga','Passeio','','Praia de Peracanga Guarapari']]],
+['09:00','Missa na Antiga Matriz','Passeio','Centro histórico de Guarapari, Ladeira Salvador Souza. Horário regular publicado: domingo às 9h. Reconfirmar. Usar roupa apropriada à igreja.','Antiga Matriz Nossa Senhora da Conceição Guarapari'],
+['Manhã','Praia da Bacutia','Passeio','Visitar também a Praia dos Padres, vizinha da Bacutia. Acesso por trilha/escadas; avaliar condições locais. Meaípe, Pescadores e Urubu são paradas extras se houver tempo e acesso seguro.','Praia da Bacutia Guarapari'],
+['12:30','Almoço na Cabana Peracanga','Comida','Escolha indicada pelo viajante. Rua Servidão III, Península de Guaibura, Enseada Azul (não na Praia de Meaípe). Telefone (27) 99204-2272.','Cabana Peracanga, Rua Servidão III, Guarapari','https://www.instagram.com/cabanaperacanga/'],
+['Tarde','Praia de Peracanga','Passeio','Praia dos Bairristas como extensão opcional pelo lado norte, se acesso e condições permitirem.','Praia de Peracanga Guarapari']]],
 ['14','Seg','Vila Velha',[
 ['08:30','Uber para Vila Velha','Transporte','Saída sugerida se o ingresso das 10h for confirmado.','Museu Garoto Vila Velha'],
-['10:00','Chocotour Garoto','Ingresso','Museu, café e loja. R$ 70 para dois como referência. Vagas e tarifa a confirmar.','Museu Garoto Vila Velha','https://bileto.sympla.com.br/event/114042'],
-['12:30','Almoço na Praia da Costa','Comida','','Praia da Costa Vila Velha'],
-['14:00','Convento da Penha','Passeio','Missa às 15h30 no horário publicado.','Convento da Penha Vila Velha','https://conventodapenha.org.br/horarios-de-funcionamento/']]],
-['15','Ter','Canoa e Setiba',[
-['06:15','Canoa em Santa Mônica','Passeio','Duas vagas a confirmar. R$ 100 para dois como referência de outra sessão. Confirmar colete, ponto e duração.','Praia de Santa Mônica Guarapari','https://wa.me/5527992425206'],
-['Manhã','Café e Praia de Setiba','Passeio','Três Praias via Adventistas como alternativa.','Praia de Setiba Guarapari'],
-['12:30','Almoço em Setiba','Comida','Bosque de Setiba é uma opção perto da região.','Bosque de Setiba Restaurante Guarapari','https://restauranteguarapari.com.br/'],
-['Tarde','Tempo livre em Setiba','Passeio','','Praia de Setiba Guarapari']]],
+['10:00','Chocotour Garoto','Ingresso','Museu, café e loja. R$ 70 para dois como referência. Vagas e tarifa a confirmar. Usar camiseta, calça leve ou bermuda comprida e tênis fechado; sem traje de banho ou shorts acima da meia-coxa.','Museu Garoto Vila Velha','https://bileto.sympla.com.br/event/114042'],
+['12:30','Almoço · a escolher','Comida','Praia da Costa é uma possibilidade de região, não restaurante definido. Dia de passeio urbano, sem banho de mar previsto.','Praia da Costa Vila Velha'],
+['14:00','Convento da Penha','Passeio','Visita religiosa: camiseta ou camisa, calça leve e tênis; evitar roupa de banho, regata e shorts curtos. Conferir horários atualizados no site oficial.','Convento da Penha Vila Velha','https://conventodapenha.org.br/horarios-de-funcionamento/']]],
+['15','Ter','Canoa e Três Praias',[
+['06:15','Canoa em Santa Mônica','Passeio','Aloha Va’a, Santa Mônica. Terça às 6h15 ou 4h45 conforme oferta publicada. WhatsApp (27) 99242-5206. Duas vagas, valor, ponto, duração e colete a confirmar. R$ 100 para dois é só referência antiga.','Praia de Santa Mônica Guarapari','https://wa.me/5527992425206'],
+['Manhã','Café e trilha das Três Praias','Passeio','Prioridade da viagem. Acesso público pela trilha próxima aos Adventistas/Alphaville. Levar água, lanche e tênis; não atravessar costões com maré desfavorável.','Trilha de acesso principal Três Praias, Guarapari'],
+['12:30','Almoço · a escolher','Comida','Levar lanche para a trilha, que tem pouca estrutura; escolher restaurante após o passeio.',''],
+['Tarde','Três Praias ou Setiba','Passeio','Continuar nas Três Praias; Setiba apenas se sobrar tempo e disposição.','Três Praias Guarapari']]],
 ['16','Qua','Volta',[
-['Manhã','Checkout','Hospedagem','Confirmar horário com a anfitriã.'],
+['11:00','Checkout','Hospedagem','Horário confirmado na reserva.'],
 ['A confirmar','Ônibus de volta','Transporte','Se a saída for tarde, último passeio pela orla.','Rodoshopping Guarapari']]]
 ];
 const all = itinerary.flatMap(([day,,,items]) => items.map(([time,title,category,note,place,link],i)=>({id:day+'-'+i,date:'2026-12-'+day,time,title,category,note,place,link})));
+all.sort((a,b)=>a.date.localeCompare(b.date)||(a.date==='2026-12-11'?(['11-0','11-1','11-2','11-4','11-3'].indexOf(a.id)-['11-0','11-1','11-2','11-4','11-3'].indexOf(b.id)):0));
 const reservations=[
-['11-0',1258,'Airbnb MiraSena · 11 a 16/12','Pago em 02/12/2026. 6x de R$ 209,67 para dois. Confirmar chegada cedo.'],
+['11-0',1258,'Airbnb MiraSena · 11 a 16/12','Pago em 02/12/2026. 6x de R$ 209,67 para dois. Check-in 11/12 às 14h; checkout 16/12 às 11h. Guarda de malas a confirmar.'],
 ['10-0',1211.24,'Passagens Itapemirim · ida e volta','Compra confirmada em 03/12/2026 (data do comprovante a validar). 5x de R$ 242,25 para dois. Embarque em 10/12 e retorno em 16/12.'],
 ['12-0',10,'Parque Morro da Pescaria','Taxa para duas pessoas.'],
 ['14-1',70,'Chocotour Garoto','Referência de reportagem.'],
@@ -159,8 +160,8 @@ const coordinates={
  '11-0':[-20.674746,-40.495926], '11-1':[-20.674746,-40.495926],
  '12-2':[-20.65731,-40.48442], '13-1':[-20.733237,-40.530454],
  '13-3':[-20.73079,-40.52611], '14-3':[-20.32931,-40.28707],
- '15-0':[-20.623561,-40.452332], '15-1':[-20.63528,-40.43757],
- '15-3':[-20.63528,-40.43757]
+ '15-0':[-20.623561,-40.452332], 
+ 
 };
 function openStreetMap([lat,lon]){
  const bbox=[lon-.012,lat-.008,lon+.012,lat+.008].join(',');
@@ -173,15 +174,16 @@ function times(a){const start=new Date(a.date+'T'+a.time+':00-03:00');return [st
 function timed(a){return /^\d\d:\d\d$/.test(a.time)}
 function google(a){return timed(a)?'https://calendar.google.com/calendar/render?'+new URLSearchParams({action:'TEMPLATE',text:a.title,dates:times(a).join('/'),details:a.note,location:a.place||'',ctz:'America/Sao_Paulo'}):''}
 function card(a){
- const original=photos[a.id];
- const extras=extraPhotos[a.id]||[];
+ const changedMedia=['11-2','11-3','12-1','12-3','15-1','15-2','15-3'];
+ const original=changedMedia.includes(a.id)?null:photos[a.id];
+ const extras=changedMedia.includes(a.id)?[]:(extraPhotos[a.id]||[]);
  const replaceOriginal=['11-0','13-2','15-0'].includes(a.id);
  const gallery=[...(original&&!replaceOriginal&&a.id!=='14-1'?[original]:[]),...extras,...(original&&a.id==='14-1'?[original]:[])];
  const fallback=a.place?'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(a.place):a.link;
  const media=gallery.length?'<div class="photo-gallery" tabindex="0" aria-label="Galeria de fotos">'+gallery.map(photo=>'<figure><img loading="lazy" decoding="async" referrerpolicy="no-referrer" src="'+esc(photo[0])+'" alt="'+esc(photo[1])+'" onerror="this.hidden=true;this.nextElementSibling.hidden=false"><span hidden class="photo-unavailable">Foto indisponível · consulte a fonte abaixo</span><a class="credit" href="'+esc(photo[3])+'" target="_blank" rel="noopener">'+esc([photo[1],photo[2],photo[4]].filter(Boolean).join(' · '))+'</a></figure>').join('')+'</div>'+(gallery.length>1?'<small class="gallery-hint">Deslize para ver '+gallery.length+' fotos</small>':''):'';
  return '<article class="tripcard">'+media+
  '<div class="inside"><small>'+a.time+' · '+a.category+(state.done[a.id]?' · Feito':'')+'</small><h3>'+a.title+'</h3>'+
- (a.note?'<p>'+a.note+'</p>':'')+'<div class="actions">'+route('Abrir rota no Google Maps',map(a.place))+(a.place?action('Ver no mapa','show-map',a.id):'')+link('Fotos do local',venuePhotos[a.id]||extras[0]?.[3]||fallback)+action(state.done[a.id]?'Desmarcar':'Marcar feito','done',a.id)+'</div>'+
+ (a.note?'<p>'+a.note+'</p>':'')+'<div class="actions">'+route('Abrir rota no Google Maps',map(a.place))+(a.place?action('Ver no mapa','show-map',a.id):'')+link('Fotos do local',(!changedMedia.includes(a.id)&&venuePhotos[a.id])||extras[0]?.[3]||fallback)+action(state.done[a.id]?'Desmarcar':'Marcar feito','done',a.id)+'</div>'+
  '<details><summary>Mais ações</summary><div class="actions">'+link('Ver detalhes',a.link)+link('Adicionar à agenda',google(a))+action('Registrar gasto','expense',a.id)+'</div></details></div></article>'
 }
 function mapView(list){
