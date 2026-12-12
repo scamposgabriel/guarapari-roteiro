@@ -113,7 +113,6 @@ function expenseDays(){
  }).join('');
 }
 
-applyLocalActivities();
 let routeMap;
 function countdown(date){
  const days=Math.round((Date.parse('2026-12-10')-Date.parse(date))/86400000);
@@ -412,6 +411,7 @@ function renderCloset(){const count=closetGroups.reduce((a,g)=>a+g[1].length,0),
 document.addEventListener('click',e=>{const b=e.target.closest('[data-op]');if(!b)return;const {op,id}=b.dataset;if(op==='closet-day'){closetDay=id;renderCloset()}if(op==='closet-mode'){closetMode=id;renderCloset()}if(op==='closet-photo'){const r=closetLooks.find(x=>x[0]===Number(id));if(!r)return;editor.innerHTML='<div class="closet-modal"><button data-op="close" aria-label="Fechar foto">Fechar ×</button><div class="closet-info"><small>LOOK '+String(r[0]).padStart(2,'0')+' · '+esc(r[5])+'</small><h3>'+esc(r[3])+'</h3><p>'+esc(r[4])+'</p></div><details><summary>Ver foto anterior (ainda não atualizada)</summary><img src="'+closetImg(r[0])+'" alt="Referência anterior do look '+r[0]+'"></details></div>';editor.showModal()}});
 document.addEventListener('change',e=>{if(!e.target.matches('[data-pack]'))return;packed[e.target.dataset.pack]=e.target.checked;try{localStorage.setItem('guarapari-closet-v2',JSON.stringify(packed))}catch{}renderCloset();main.querySelector('[data-pack="'+e.target.dataset.pack+'"]')?.focus({preventScroll:true})});
 
+applyLocalActivities();
 importFromLink();
 window.addEventListener('hashchange',()=>{importFromLink();render()});
 render();
