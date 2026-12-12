@@ -22,13 +22,13 @@ const itinerary = [
 ['12:30','Almoço · a escolher','Comida','Praia da Costa é uma possibilidade de região, não restaurante definido. Dia de passeio urbano, sem banho de mar previsto.','Praia da Costa Vila Velha'],
 ['14:00','Convento da Penha','Passeio','Visita religiosa: camiseta ou camisa, calça leve e tênis; evitar roupa de banho, regata e shorts curtos. Conferir horários atualizados no site oficial.','Convento da Penha Vila Velha','https://conventodapenha.org.br/horarios-de-funcionamento/']]],
 ['15','Ter','Canoa e Três Praias',[
-['06:15','Canoa em Santa Mônica','Passeio','Aloha Va’a, Santa Mônica. Terça às 6h15 ou 4h45 conforme oferta publicada. WhatsApp (27) 99242-5206. Duas vagas, valor, ponto, duração e colete a confirmar. R$ 100 para dois é só referência antiga.','Praia de Santa Mônica Guarapari','https://wa.me/5527992425206'],
+['Manhã · a confirmar','Canoa polinésia · Mare’are’a Va’a','Passeio','Escolha confirmada do clube local em vez de Santa Mônica: falar com Luciano Fernandes. Base Praia das Castanheiras/Praia do Meio, no Centro. Dia 15 sugerido; confirmar horário, duas vagas, valor, duração, ponto exato e condições do mar.','Praia das Castanheiras, Centro, Guarapari, ES, Brasil','https://www.instagram.com/marearea.vaa/'],
 ['Manhã','Café e trilha das Três Praias','Passeio','Prioridade da viagem. Acesso público pela trilha próxima aos Adventistas/Alphaville. Levar água, lanche e tênis; não atravessar costões com maré desfavorável.','Trilha de acesso principal Três Praias, Guarapari'],
 ['12:30','Almoço · a escolher','Comida','Levar lanche para a trilha, que tem pouca estrutura; escolher restaurante após o passeio.',''],
-['Tarde','Três Praias ou Setiba','Passeio','Continuar nas Três Praias; Setiba apenas se sobrar tempo e disposição.','Três Praias Guarapari']]],
+['Tarde','Praia de Setiba','Passeio','Segunda parada planejada após Três Praias e almoço. Se a remada atrasar, o tempo mudar ou houver cansaço, priorizar Três Praias e deixar Setiba como alternativa.','Praia de Setiba, Guarapari, ES, Brasil']]],
 ['16','Qua','Volta',[
-['11:00','Checkout','Hospedagem','Horário confirmado na reserva.'],
-['A confirmar','Ônibus de volta','Transporte','Se a saída for tarde, último passeio pela orla.','Rodoshopping Guarapari']]]
+['Até 11:00','Checkout · Airbnb','Hospedagem','Prazo confirmado: sair antes das 11h de 16/12. Organizar malas e conferir o imóvel pela manhã. Consultar anfitriã sobre guarda de malas ou saída estendida; não presumir autorização.'],
+['A confirmar','Ônibus de volta','Transporte','Após checkout, guardar malas somente se autorizado; almoço e passeio leve no Centro se houver tempo. Conferir horário e terminal no bilhete, chegar com antecedência.','Rodoshopping Guarapari']]]
 ];
 const all = itinerary.flatMap(([day,,,items]) => items.map(([time,title,category,note,place,link],i)=>({id:day+'-'+i,date:'2026-12-'+day,time,title,category,note,place,link})));
 all.sort((a,b)=>a.date.localeCompare(b.date)||(a.date==='2026-12-11'?(['11-0','11-1','11-2','11-4','11-3'].indexOf(a.id)-['11-0','11-1','11-2','11-4','11-3'].indexOf(b.id)):0));
@@ -37,7 +37,7 @@ const reservations=[
 ['10-0',1211.24,'Passagens Itapemirim · ida e volta','Compra confirmada em 03/12/2026 (data do comprovante a validar). 5x de R$ 242,25 para dois. Embarque em 10/12 e retorno em 16/12.'],
 ['12-0',10,'Parque Morro da Pescaria','Taxa para duas pessoas.'],
 ['14-1',70,'Chocotour Garoto','Referência de reportagem.'],
-['15-0',100,'Canoa havaiana','Referência de uma sessão de sábado.']
+['15-0',0,'Canoa polinésia · Mare’are’a Va’a','Clube escolhido nas Castanheiras/Praia do Meio. Horário, valor e reserva para dois ainda a confirmar com Luciano.']
 ];
 const main=document.querySelector('#main'), nav=document.querySelector('#nav'), editor=document.querySelector('#editor');
 const confirmedPurchases=[
@@ -142,13 +142,7 @@ const photos={
     "https://commons.wikimedia.org/wiki/File:Praia_da_Costa.jpg",
     "CC BY 2.0"
   ],
-  "15-0": [
-    "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/be/Embarca%C3%A7%C3%B5es_na_Praia_Santa_Monica_-_panoramio.jpg/960px-Embarca%C3%A7%C3%B5es_na_Praia_Santa_Monica_-_panoramio.jpg",
-    "Embarcações na Praia de Santa Mônica",
-    "edudesena",
-    "https://commons.wikimedia.org/wiki/File:Embarca%C3%A7%C3%B5es_na_Praia_Santa_Monica_-_panoramio.jpg",
-    "CC BY-SA 3.0"
-  ],
+
  "14-1":["https://upload.wikimedia.org/wikipedia/commons/thumb/1/1a/Vista_de_Vila_Velha_ES_com_destaque_%C3%A0_f%C3%A1brica_da_Chocolates_Garoto.JPG/960px-Vista_de_Vila_Velha_ES_com_destaque_%C3%A0_f%C3%A1brica_da_Chocolates_Garoto.JPG","Vista da fábrica da Garoto","HVL","https://commons.wikimedia.org/wiki/File:Vista_de_Vila_Velha_ES_com_destaque_%C3%A0_f%C3%A1brica_da_Chocolates_Garoto.JPG","CC BY 3.0"],
   "11-1": [
     "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9c/PRAIA_DAS_CASTANHEIRAS_EM_GUARAPARI.jpg/960px-PRAIA_DAS_CASTANHEIRAS_EM_GUARAPARI.jpg",
@@ -192,7 +186,7 @@ const photos={
     "https://commons.wikimedia.org/wiki/File:Convento_da_penha_ao_p%C3%A9_do_convento.jpg",
     "CC BY-SA 4.0"
   ],
-  "15-1": [
+  "15-3": [
     "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/38/Praia_de_Setiba.jpg/960px-Praia_de_Setiba.jpg",
     "Praia de Setiba",
     "Wellington-fer",
@@ -200,7 +194,7 @@ const photos={
     "Domínio público"
   ]
 };
-const extraPhotos={"11-0":[["https://a0.muscache.com/im/pictures/hosting/Hosting-1758008767749661883/original/58ac198e-e2b7-40ec-96e1-a4a9ef08c089.jpeg?im_w=720","MiraSena · foto 1","Anúncio Airbnb","https://www.airbnb.com.br/rooms/1758008767749661883","Foto externa"],["https://a0.muscache.com/im/pictures/hosting/Hosting-1758008767749661883/original/5ed2640b-017e-442f-8485-ede1b1b37613.jpeg?im_w=720","MiraSena · foto 2","Anúncio Airbnb","https://www.airbnb.com.br/rooms/1758008767749661883","Foto externa"],["https://a0.muscache.com/im/pictures/hosting/Hosting-1758008767749661883/original/8d82e716-8f6c-44b4-b64f-f764dc2f3355.jpeg?im_w=720","MiraSena · foto 3","Anúncio Airbnb","https://www.airbnb.com.br/rooms/1758008767749661883","Foto externa"],["https://a0.muscache.com/im/pictures/hosting/Hosting-1758008767749661883/original/b0bfde1d-0e11-4976-ba44-c9ee97bde9c3.jpeg?im_w=720","MiraSena · foto 4","Anúncio Airbnb","https://www.airbnb.com.br/rooms/1758008767749661883","Foto externa"]],"11-2":[["https://img02.restaurantguru.com/cccf-Restaurante-Salino-Guarapari-meals-1.jpg","Pratos do Salino","Restaurant Guru","https://restaurantguru.com.br/Na-Chapa-Guarapari","Foto externa"],["https://img02.restaurantguru.com/cda8-Restaurante-Salino-Guarapari-meals.jpg","Gastronomia do Salino","Restaurant Guru","https://restaurantguru.com.br/Na-Chapa-Guarapari","Foto externa"]],"11-3":[["https://dynamic-media-cdn.tripadvisor.com/media/photo-o/2c/c5/e4/82/caption.jpg?h=-1&s=1&w=1200","Pratos do Carpas","Tripadvisor","https://www.tripadvisor.com.br/Restaurant_Review-g941641-d26770161-Reviews-CARPAS_Japanese_Drinks-Guarapari_State_of_Espirito_Santo.html","Foto externa"]],"12-1":[["https://dynamic-media-cdn.tripadvisor.com/media/photo-o/0c/bb/cf/0e/filet-bar-e-restaurante.jpg?h=-1&s=1&w=900","Salão do Filet","Tripadvisor","https://www.tripadvisor.com.br/Restaurant_Review-g941641-d6015102-Reviews-Filet_Bar_e_Restaurante-Guarapari_State_of_Espirito_Santo.html","Foto externa"]],"12-3":[["https://img02.restaurantguru.com/c884-Canecao-Restaurante-e-Pizzaria-interior.jpg","Ambiente do Canecão","Restaurant Guru","https://restaurantguru.com.br/Pilao-Brasil-Restaurante-Goiania-2","Foto externa"]],"13-1":[["https://media-cdn.tripadvisor.com/media/photo-s/1a/d1/1f/70/20-semfiltro.jpg","Praia dos Padres · alternativa à Bacutia","Tripadvisor","https://www.tripadvisor.com.br/Attraction_Review-g941641-d2408025-Reviews-Praia_dos_Padres-Guarapari_State_of_Espirito_Santo.html","Foto externa"]],"13-2":[["https://img05.restaurantguru.com/r3f6-photo-Cabana-Peracanga-2021-09-814195.jpg","Área externa da Cabana Peracanga","Restaurant Guru","https://restaurantguru.com.br/Cabana-Peracanga-Guarapari","Foto externa"]],"14-1":[["https://marianaviaja.com/wp-content/uploads/2018/11/chocolates-garoto-vila-velha-fabrica-museu.jpg","Entrada do museu · registro de 2018","Mariana Viaja","https://marianaviaja.com/brasil/chocolates-garoto-vila-velha/","Foto externa"],["https://medias.itatiaia.com.br/dims4/default/61dea84/2147483647/strip/true/crop/1920x1080%2B0%2B0/resize/800x450%21/quality/90/?url=https%3A%2F%2Fk2-prod-radio-itatiaia.s3.us-east-1.amazonaws.com%2Fbrightspot%2Ff5%2F60%2F0efca8334fc7a09ada9bd8e7c5b1%2Fextra-forte-4.jpg","Interior da experiência Garoto","Itatiaia","https://www.itatiaia.com.br/gastronomia/2024/01/24/cidade-no-espirito-santo-e-berco-da-marca-de-chocolates-garoto-conheca-a-historia","Foto externa"]],"15-0":[["https://guaraparialohavaa.com.br/images/imagem4.jpg?v=4","Remada da Aloha Va’a","Aloha Va’a · site oficial","https://guaraparialohavaa.com.br/loja_item/367","Foto externa"]],"15-2":[["https://img3.restaurantguru.com/c7f8-Restaurant-Bosque-de-Setiba-exterior.jpg","Entrada do Bosque de Setiba","Restaurant Guru","https://restaurantguru.com.br/Bosque-de-Setiba-Guarapari","Foto externa"]]};
+const extraPhotos={"11-0":[["https://a0.muscache.com/im/pictures/hosting/Hosting-1758008767749661883/original/58ac198e-e2b7-40ec-96e1-a4a9ef08c089.jpeg?im_w=720","MiraSena · foto 1","Anúncio Airbnb","https://www.airbnb.com.br/rooms/1758008767749661883","Foto externa"],["https://a0.muscache.com/im/pictures/hosting/Hosting-1758008767749661883/original/5ed2640b-017e-442f-8485-ede1b1b37613.jpeg?im_w=720","MiraSena · foto 2","Anúncio Airbnb","https://www.airbnb.com.br/rooms/1758008767749661883","Foto externa"],["https://a0.muscache.com/im/pictures/hosting/Hosting-1758008767749661883/original/8d82e716-8f6c-44b4-b64f-f764dc2f3355.jpeg?im_w=720","MiraSena · foto 3","Anúncio Airbnb","https://www.airbnb.com.br/rooms/1758008767749661883","Foto externa"],["https://a0.muscache.com/im/pictures/hosting/Hosting-1758008767749661883/original/b0bfde1d-0e11-4976-ba44-c9ee97bde9c3.jpeg?im_w=720","MiraSena · foto 4","Anúncio Airbnb","https://www.airbnb.com.br/rooms/1758008767749661883","Foto externa"]],"11-2":[["https://img02.restaurantguru.com/cccf-Restaurante-Salino-Guarapari-meals-1.jpg","Pratos do Salino","Restaurant Guru","https://restaurantguru.com.br/Na-Chapa-Guarapari","Foto externa"],["https://img02.restaurantguru.com/cda8-Restaurante-Salino-Guarapari-meals.jpg","Gastronomia do Salino","Restaurant Guru","https://restaurantguru.com.br/Na-Chapa-Guarapari","Foto externa"]],"11-3":[["https://dynamic-media-cdn.tripadvisor.com/media/photo-o/2c/c5/e4/82/caption.jpg?h=-1&s=1&w=1200","Pratos do Carpas","Tripadvisor","https://www.tripadvisor.com.br/Restaurant_Review-g941641-d26770161-Reviews-CARPAS_Japanese_Drinks-Guarapari_State_of_Espirito_Santo.html","Foto externa"]],"12-1":[["https://dynamic-media-cdn.tripadvisor.com/media/photo-o/0c/bb/cf/0e/filet-bar-e-restaurante.jpg?h=-1&s=1&w=900","Salão do Filet","Tripadvisor","https://www.tripadvisor.com.br/Restaurant_Review-g941641-d6015102-Reviews-Filet_Bar_e_Restaurante-Guarapari_State_of_Espirito_Santo.html","Foto externa"]],"12-3":[["https://img02.restaurantguru.com/c884-Canecao-Restaurante-e-Pizzaria-interior.jpg","Ambiente do Canecão","Restaurant Guru","https://restaurantguru.com.br/Pilao-Brasil-Restaurante-Goiania-2","Foto externa"]],"13-1":[["https://media-cdn.tripadvisor.com/media/photo-s/1a/d1/1f/70/20-semfiltro.jpg","Praia dos Padres · alternativa à Bacutia","Tripadvisor","https://www.tripadvisor.com.br/Attraction_Review-g941641-d2408025-Reviews-Praia_dos_Padres-Guarapari_State_of_Espirito_Santo.html","Foto externa"]],"13-2":[["https://img05.restaurantguru.com/r3f6-photo-Cabana-Peracanga-2021-09-814195.jpg","Área externa da Cabana Peracanga","Restaurant Guru","https://restaurantguru.com.br/Cabana-Peracanga-Guarapari","Foto externa"]],"14-1":[["https://marianaviaja.com/wp-content/uploads/2018/11/chocolates-garoto-vila-velha-fabrica-museu.jpg","Entrada do museu · registro de 2018","Mariana Viaja","https://marianaviaja.com/brasil/chocolates-garoto-vila-velha/","Foto externa"],["https://medias.itatiaia.com.br/dims4/default/61dea84/2147483647/strip/true/crop/1920x1080%2B0%2B0/resize/800x450%21/quality/90/?url=https%3A%2F%2Fk2-prod-radio-itatiaia.s3.us-east-1.amazonaws.com%2Fbrightspot%2Ff5%2F60%2F0efca8334fc7a09ada9bd8e7c5b1%2Fextra-forte-4.jpg","Interior da experiência Garoto","Itatiaia","https://www.itatiaia.com.br/gastronomia/2024/01/24/cidade-no-espirito-santo-e-berco-da-marca-de-chocolates-garoto-conheca-a-historia","Foto externa"]],"15-2":[["https://img3.restaurantguru.com/c7f8-Restaurant-Bosque-de-Setiba-exterior.jpg","Entrada do Bosque de Setiba","Restaurant Guru","https://restaurantguru.com.br/Bosque-de-Setiba-Guarapari","Foto externa"]]};
 const brl=n=>new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}).format(n);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const link=(label,url)=>url?'<a class="action" target="_blank" rel="noopener" href="'+esc(url)+'">'+label+'</a>':'';
@@ -213,7 +207,7 @@ const coordinates={
  '11-0':[-20.674746,-40.495926], '11-1':[-20.674746,-40.495926],
  '12-2':[-20.65731,-40.48442], '13-1':[-20.733237,-40.530454],
  '13-3':[-20.73079,-40.52611], '14-3':[-20.32931,-40.28707],
- '15-0':[-20.623561,-40.452332], 
+ '15-0':[-20.674746,-40.495926], '15-3':[-20.63528,-40.43757], 
  
 };
 function openStreetMap([lat,lon]){
@@ -227,10 +221,10 @@ function times(a){const start=new Date(a.date+'T'+a.time+':00-03:00');return [st
 function timed(a){return /^\d\d:\d\d$/.test(a.time)}
 function google(a){return timed(a)?'https://calendar.google.com/calendar/render?'+new URLSearchParams({action:'TEMPLATE',text:a.title,dates:times(a).join('/'),details:a.note,location:a.place||'',ctz:'America/Sao_Paulo'}):''}
 function card(a){
- const changedMedia=['11-2','11-3','12-1','12-3','15-1','15-2','15-3'];
+ const changedMedia=['11-2','11-3','12-1','12-3','15-0','15-1','15-2'];
  const original=changedMedia.includes(a.id)?null:photos[a.id];
  const extras=changedMedia.includes(a.id)?[]:(extraPhotos[a.id]||[]);
- const replaceOriginal=['11-0','13-2','15-0'].includes(a.id);
+ const replaceOriginal=['11-0','13-2'].includes(a.id);
  const gallery=[...(original&&!replaceOriginal&&a.id!=='14-1'?[original]:[]),...extras,...(original&&a.id==='14-1'?[original]:[])];
  const fallback=a.place?'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(a.place):a.link;
  const media=gallery.length?'<div class="photo-gallery" tabindex="0" aria-label="Galeria de fotos">'+gallery.map(photo=>'<figure><img loading="lazy" decoding="async" referrerpolicy="no-referrer" src="'+esc(photo[0])+'" alt="'+esc(photo[1])+'" onerror="this.hidden=true;this.nextElementSibling.hidden=false"><span hidden class="photo-unavailable">Foto indisponível · consulte a fonte abaixo</span><a class="credit" href="'+esc(photo[3])+'" target="_blank" rel="noopener">'+esc([photo[1],photo[2],photo[4]].filter(Boolean).join(' · '))+'</a></figure>').join('')+'</div>'+(gallery.length>1?'<small class="gallery-hint">Deslize para ver '+gallery.length+' fotos</small>':''):'';
@@ -259,7 +253,7 @@ function mapView(list){
   (mapped.length&&window.L&&!point?'<details><summary>Ver parada selecionada no Google Maps aqui</summary><iframe class="mapframe" title="Google Maps: '+esc(current.title)+'" src="'+esc(googleEmbed)+'" loading="lazy"></iframe></details>':'')+
   '<p><small>'+(mapped.length&&window.L?'A linha liga os pontos mapeados na ordem do dia. É um esboço em linha reta. ':'')+
   (mapped.length&&mapped.length<stops.length?'Algumas paradas aparecem apenas no seletor. ':'')+
-  (current.id==='15-0'?'O ponto de encontro da canoa será confirmado com a escola.':'')+'</small></p>'+
+  (current.id==='15-0'?'Marcador aproximado da Praia das Castanheiras; confirmar ponto exato com o clube.':'')+'</small></p>'+
   '<div class="actions">'+route('Abrir rota no Google Maps',map(current.place))+
   (places.length>1?route('Traçar percurso do dia no Google Maps',directions):'')+'</div>'+card(current)+'</section>';
 }
@@ -323,7 +317,7 @@ function render(){
  }
  if(screen==='Comida')main.innerHTML='<h2>Almoços e jantares</h2>'+itinerary.map(([d,w])=>{const items=all.filter(a=>a.date.endsWith('-'+d)&&a.category==='Comida');return items.length?'<h3>'+w+' '+d+'/12</h3>'+items.map(card).join(''):''}).join('');
  if(screen==='Reservas')main.innerHTML='<h2>Reservas e ingressos</h2>'+reservations.map(([id,price,title,note])=>{const a=all.find(x=>x.id===id);const status=state.bookings[id]||'A confirmar';return '<article><small>'+a.date.slice(-2)+'/12 · '+status+'</small><h3>'+title+'</h3><p>'+note+(price?' '+brl(price)+' para dois.':'')+'</p><div class="actions">'+link('Consultar',a.link)+route('Abrir rota no Google Maps',map(a.place))+action('Alterar status','booking',id)+action('Registrar gasto','expense',id)+'</div></article>'}).join('');
- if(screen==='Gastos')main.innerHTML='<h2>Gastos da viagem</h2><div class="summary">Total pago<br><strong>'+brl(total())+'</strong><p>Hospedagem e passagens confirmadas: R$ 2.469,24 para dois (R$ 1.234,62 por pessoa). Atividades estimadas: R$ 180,00; refeições e corridas variam.</p><p><strong>Parcelas por pessoa</strong><br>Jan–mai/2027: R$ 225,96/mês<br>Jun/2027: R$ 104,84<br><small>Projeção com primeira fatura em janeiro; confirmar fechamento do cartão. Ajustes de centavos possíveis.</small></p>'+action('Registrar gasto','expense')+'</div>'+expenseDays()+'<div class="actions">'+action('Exportar backup','backup')+action('Importar gastos ou backup','restore')+'</div><input hidden id="restore" type="file" accept=".json,application/json">';
+ if(screen==='Gastos')main.innerHTML='<h2>Gastos da viagem</h2><div class="summary">Total pago<br><strong>'+brl(total())+'</strong><p>Hospedagem e passagens confirmadas: R$ 2.469,24 para dois (R$ 1.234,62 por pessoa). Atividades: R$ 80,00 de referências anteriores (parque e Chocotour), mais canoa a cotar; refeições e corridas variam.</p><p><strong>Parcelas por pessoa</strong><br>Jan–mai/2027: R$ 225,96/mês<br>Jun/2027: R$ 104,84<br><small>Projeção com primeira fatura em janeiro; confirmar fechamento do cartão. Ajustes de centavos possíveis.</small></p>'+action('Registrar gasto','expense')+'</div>'+expenseDays()+'<div class="actions">'+action('Exportar backup','backup')+action('Importar gastos ou backup','restore')+'</div><input hidden id="restore" type="file" accept=".json,application/json">';
 }
 function download(name,data,type){const url=URL.createObjectURL(new Blob([data],{type}));const a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
 const categories=['Comida','Ingresso','Hospedagem','Transporte','Compras','Passeio','Outros'];
