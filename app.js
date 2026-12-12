@@ -60,6 +60,60 @@ seedPurchases();
 const today=new Intl.DateTimeFormat('sv-SE',{timeZone:'America/Sao_Paulo'}).format(new Date());
 let day=itinerary.findIndex(([d])=>'2026-12-'+d===today); if(day<0)day=1;
 let screen='Hoje', view='list', selectedMap='';
+
+const batchDate=/^\d{4}-\d{2}-\d{2}$/;
+const safeId=s=>typeof s==='string'&&/^[a-zA-Z0-9_-]{1,100}$/.test(s);
+const plain=s=>typeof s==='string'&&s.length<=500;
+const norm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+const originalActivities=new Map(all.map(a=>[a.id,{title:a.title,note:a.note}]));
+function applyLocalActivities(){
+ for(const a of all){
+  Object.assign(a,originalActivities.get(a.id));
+  const v=state.activityNotes?.[a.id];
+  if(v&&plain(v.title)&&plain(v.note)){a.title=esc(v.title);a.note=esc(v.note)}
+ }
+}
+function validBatch(d){
+ return d&&d.kind==='guarapari-expenses-v1'&&safeId(d.id)&&Array.isArray(d.expenses)&&d.expenses.length>0&&d.expenses.length<=100&&new Set(d.expenses.map(x=>x.id)).size===d.expenses.length&&d.expenses.every(x=>x&&safeId(x.id)&&batchDate.test(x.date)&&plain(x.title)&&x.title.trim()&&plain(x.note)&&['Comida','Ingresso','Hospedagem','Transporte','Compras','Passeio','Outros'].includes(x.category)&&Number.isSafeInteger(x.cents)&&x.cents>0)&&(!d.activities||(Array.isArray(d.activities)&&d.activities.every(x=>x&&originalActivities.has(x.id)&&plain(x.title)&&plain(x.note))));
+}
+function mergeBatch(d){
+ if(!validBatch(d))throw Error('Lote inválido');
+ state.importedBatches=state.importedBatches||{};
+ if(state.importedBatches[d.id]===true)return false;
+ const matched=new Set();
+ for(const x of d.expenses){
+  const existing=state.expenses.find(e=>e.id===x.id)||state.expenses.find(e=>!matched.has(e.id)&&e.date===x.date&&e.cents===x.cents&&e.category===x.category&&[x.title,...(Array.isArray(x.aliases)?x.aliases.filter(plain):[])].some(t=>norm(t)===norm(e.title)));
+  const record={id:x.id,date:x.date,title:x.title,category:x.category,note:x.note,cents:x.cents,payment:x.payment==='benefit'?'benefit':'other',split:['individual','shared','pending','benefit'].includes(x.split)?x.split:'pending',activity:originalActivities.has(x.activity)?x.activity:''};
+  if(existing){matched.add(existing.id);Object.assign(existing,record,{id:existing.id,activity:record.activity||existing.activity||''});}
+  else state.expenses.push(record);
+ }
+ state.activityNotes=state.activityNotes||{};
+ for(const a of d.activities||[]){state.activityNotes[a.id]={title:a.title,note:a.note};if(a.done===true)state.done[a.id]=true}
+ state.importedBatches[d.id]=true;applyLocalActivities();
+ if(!save())throw Error('Falha ao salvar');
+ return true;
+}
+function importFromLink(){
+ if(!location.hash.startsWith('#gastos='))return;
+ try{
+  const d=JSON.parse(decodeURIComponent(location.hash.slice(8)));
+  if(!validBatch(d))throw Error();
+  if(state.importedBatches?.[d.id]===true){screen='Gastos';}
+  else if(confirm('Adicionar '+d.expenses.length+' registros de gastos sem apagar os existentes?')){mergeBatch(d);screen='Gastos'}
+  history.replaceState(null,'',location.pathname+location.search);
+ }catch{alert('Não foi possível importar pelo link. Use o arquivo de gastos na aba Gastos.')}
+}
+function expenseDays(){
+ const days=[...new Set(state.expenses.map(e=>e.date))].sort();
+ return days.map(d=>{
+  const entries=state.expenses.filter(e=>e.date===d), sum=entries.reduce((n,e)=>n+e.cents,0), benefit=entries.filter(e=>e.payment==='benefit').reduce((n,e)=>n+e.cents,0);
+  return '<h3>'+esc(d.split('-').reverse().join('/'))+' · '+brl(sum/100)+'</h3>'+
+  (benefit?'<p>Benefício: '+brl(benefit/100)+' · Outros pagamentos: '+brl((sum-benefit)/100)+'</p>':'')+
+  entries.map(e=>'<article><small>'+esc(e.category)+(e.payment==='benefit'?' · Benefício':e.split==='individual'?' · Individual':e.split==='pending'?' · Rateio a confirmar':'')+'</small><h3>'+esc(e.title)+' · '+brl(e.cents/100)+'</h3><p>'+esc(e.note)+'</p><div class="actions">'+action('Editar','edit',e.id)+action('Excluir','delete',e.id)+'</div></article>').join('');
+ }).join('');
+}
+
+applyLocalActivities();
 let routeMap;
 function countdown(date){
  const days=Math.round((Date.parse('2026-12-10')-Date.parse(date))/86400000);
@@ -270,7 +324,7 @@ function render(){
  }
  if(screen==='Comida')main.innerHTML='<h2>Almoços e jantares</h2>'+itinerary.map(([d,w])=>{const items=all.filter(a=>a.date.endsWith('-'+d)&&a.category==='Comida');return items.length?'<h3>'+w+' '+d+'/12</h3>'+items.map(card).join(''):''}).join('');
  if(screen==='Reservas')main.innerHTML='<h2>Reservas e ingressos</h2>'+reservations.map(([id,price,title,note])=>{const a=all.find(x=>x.id===id);const status=state.bookings[id]||'A confirmar';return '<article><small>'+a.date.slice(-2)+'/12 · '+status+'</small><h3>'+title+'</h3><p>'+note+(price?' '+brl(price)+' para dois.':'')+'</p><div class="actions">'+link('Consultar',a.link)+route('Abrir rota no Google Maps',map(a.place))+action('Alterar status','booking',id)+action('Registrar gasto','expense',id)+'</div></article>'}).join('');
- if(screen==='Gastos')main.innerHTML='<h2>Gastos da viagem</h2><div class="summary">Total pago<br><strong>'+brl(total())+'</strong><p>Hospedagem e passagens confirmadas: R$ 2.469,24 para dois (R$ 1.234,62 por pessoa). Atividades estimadas: R$ 180,00; refeições e corridas variam.</p><p><strong>Parcelas por pessoa</strong><br>Jan–mai/2027: R$ 225,96/mês<br>Jun/2027: R$ 104,84<br><small>Projeção com primeira fatura em janeiro; confirmar fechamento do cartão. Ajustes de centavos possíveis.</small></p>'+action('Registrar gasto','expense')+'</div>'+state.expenses.map(e=>'<article><small>'+esc(e.date.split('-').reverse().join('/'))+' · '+esc(e.category)+'</small><h3>'+esc(e.title)+' · '+brl(e.cents/100)+'</h3><p>'+esc(e.note)+'</p><div class="actions">'+action('Editar','edit',e.id)+action('Excluir','delete',e.id)+'</div></article>').join('')+'<div class="actions">'+action('Exportar backup','backup')+action('Importar backup','restore')+'</div><input hidden id="restore" type="file" accept=".json,application/json">';
+ if(screen==='Gastos')main.innerHTML='<h2>Gastos da viagem</h2><div class="summary">Total pago<br><strong>'+brl(total())+'</strong><p>Hospedagem e passagens confirmadas: R$ 2.469,24 para dois (R$ 1.234,62 por pessoa). Atividades estimadas: R$ 180,00; refeições e corridas variam.</p><p><strong>Parcelas por pessoa</strong><br>Jan–mai/2027: R$ 225,96/mês<br>Jun/2027: R$ 104,84<br><small>Projeção com primeira fatura em janeiro; confirmar fechamento do cartão. Ajustes de centavos possíveis.</small></p>'+action('Registrar gasto','expense')+'</div>'+expenseDays()+'<div class="actions">'+action('Exportar backup','backup')+action('Importar gastos ou backup','restore')+'</div><input hidden id="restore" type="file" accept=".json,application/json">';
 }
 function download(name,data,type){const url=URL.createObjectURL(new Blob([data],{type}));const a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
 const categories=['Comida','Ingresso','Hospedagem','Transporte','Compras','Passeio','Outros'];
@@ -281,7 +335,7 @@ function expense(id,existing){
  editor.querySelector('form').onsubmit=e=>{
   e.preventDefault();const d=Object.fromEntries(new FormData(e.target));const value=d.amount.trim();const cents=Math.round(Number(value.replace(',','.'))*100);
   if(!/^\d{1,7}([,.]\d{1,2})?$/.test(value)||cents<=0||!d.title.trim()){editor.querySelector('#notice').textContent='Preencha a descrição e um valor maior que zero.';return}
-  const record={id:existing?.id||Date.now().toString(36),date:d.date,title:d.title.trim(),category:d.category,note:d.note,cents,activity:id||existing?.activity||''};
+  const record={...(existing||{}),id:existing?.id||Date.now().toString(36),date:d.date,title:d.title.trim(),category:d.category,note:d.note,cents,activity:id||existing?.activity||''};
   const previous=existing|| (group&&state.expenses.find(x=>x.activity===id));
   state.expenses=previous?state.expenses.map(x=>x.id===previous.id?{...record,id:x.id}:x):[...state.expenses,record];
   save();editor.close();render();
@@ -338,9 +392,10 @@ document.addEventListener('change',async e=>{
  if(e.target.id!=='restore'||!e.target.files.length)return;
  try{
   const d=JSON.parse(await e.target.files[0].text());
+  if(d.kind==='guarapari-expenses-v1'){if(!validBatch(d))throw Error();if(state.importedBatches?.[d.id]===true){alert('Estes gastos já foram importados.')}else if(confirm('Adicionar '+d.expenses.length+' registros sem apagar os atuais?')){mergeBatch(d);screen='Gastos';render()}e.target.value='';return}
   if(d.version!==1||!d.done||!d.bookings||!Array.isArray(d.expenses)||!d.expenses.every(x=>x&&Number.isSafeInteger(x.cents)&&x.cents>0&&['id','title','date','category','note'].every(k=>typeof x[k]==='string')))throw Error();
   if(confirm('Substituir os registros deste aparelho pelo backup?')){
-   state={done:Object.fromEntries(all.map(a=>[a.id,d.done[a.id]===true])),bookings:Object.fromEntries(reservations.map(([id])=>[id,['Reservado','Pago','Concluído'].includes(d.bookings[id])?d.bookings[id]:'A confirmar'])),expenses:d.expenses.map((x,i)=>({...x,id:'import-'+i})),confirmedPurchasesV1:d.confirmedPurchasesV1===true};seedPurchases();save();render()
+   state={done:Object.fromEntries(all.map(a=>[a.id,d.done[a.id]===true])),bookings:Object.fromEntries(reservations.map(([id])=>[id,['Reservado','Pago','Concluído'].includes(d.bookings[id])?d.bookings[id]:'A confirmar'])),expenses:d.expenses.map((x,i)=>({...x,id:'import-'+i})),confirmedPurchasesV1:d.confirmedPurchasesV1===true,importedBatches:d.importedBatches||{},activityNotes:d.activityNotes||{}};seedPurchases();applyLocalActivities();save();render()
   }
  }catch{alert('Arquivo de backup inválido.')}
  e.target.value=''
@@ -357,6 +412,8 @@ function renderCloset(){const count=closetGroups.reduce((a,g)=>a+g[1].length,0),
 document.addEventListener('click',e=>{const b=e.target.closest('[data-op]');if(!b)return;const {op,id}=b.dataset;if(op==='closet-day'){closetDay=id;renderCloset()}if(op==='closet-mode'){closetMode=id;renderCloset()}if(op==='closet-photo'){const r=closetLooks.find(x=>x[0]===Number(id));if(!r)return;editor.innerHTML='<div class="closet-modal"><button data-op="close" aria-label="Fechar foto">Fechar ×</button><div class="closet-info"><small>LOOK '+String(r[0]).padStart(2,'0')+' · '+esc(r[5])+'</small><h3>'+esc(r[3])+'</h3><p>'+esc(r[4])+'</p></div><details><summary>Ver foto anterior (ainda não atualizada)</summary><img src="'+closetImg(r[0])+'" alt="Referência anterior do look '+r[0]+'"></details></div>';editor.showModal()}});
 document.addEventListener('change',e=>{if(!e.target.matches('[data-pack]'))return;packed[e.target.dataset.pack]=e.target.checked;try{localStorage.setItem('guarapari-closet-v2',JSON.stringify(packed))}catch{}renderCloset();main.querySelector('[data-pack="'+e.target.dataset.pack+'"]')?.focus({preventScroll:true})});
 
+importFromLink();
+window.addEventListener('hashchange',()=>{importFromLink();render()});
 render();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
 
