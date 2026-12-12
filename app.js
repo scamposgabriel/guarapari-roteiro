@@ -28,7 +28,7 @@ const itinerary = [
 ['Tarde','Praia de Setiba','Passeio','Segunda parada planejada após Três Praias e almoço. Se a remada atrasar, o tempo mudar ou houver cansaço, priorizar Três Praias e deixar Setiba como alternativa.','Praia de Setiba, Guarapari, ES, Brasil']]],
 ['16','Qua','Volta',[
 ['Até 11:00','Checkout · Airbnb','Hospedagem','Prazo confirmado: sair antes das 11h de 16/12. Organizar malas e conferir o imóvel pela manhã. Consultar anfitriã sobre guarda de malas ou saída estendida; não presumir autorização.'],
-['A confirmar','Ônibus de volta','Transporte','Após checkout, guardar malas somente se autorizado; almoço e passeio leve no Centro se houver tempo. Conferir horário e terminal no bilhete, chegar com antecedência.','Rodoshopping Guarapari']]]
+['13:40','Ônibus de volta · Itapemirim','Transporte','Horário confirmado pelo viajante: 13h40. Após checkout antes das 11h, almoçar cedo ou levar lanche. Meta: chegar ao terminal às 12h40, com uma hora de antecedência. Conferir terminal no bilhete; sair do Centro com margem para o trânsito.','Rodoshopping Guarapari']]]
 ];
 const all = itinerary.flatMap(([day,,,items]) => items.map(([time,title,category,note,place,link],i)=>({id:day+'-'+i,date:'2026-12-'+day,time,title,category,note,place,link})));
 all.sort((a,b)=>a.date.localeCompare(b.date)||(a.date==='2026-12-11'?(['11-0','11-1','11-2','11-4','11-3'].indexOf(a.id)-['11-0','11-1','11-2','11-4','11-3'].indexOf(b.id)):0));
