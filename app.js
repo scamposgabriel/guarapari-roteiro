@@ -19,25 +19,25 @@ const itinerary = [
 ['14','Seg','Vila Velha',[
 ['08:15','Uber para Vila Velha','Transporte','Consultar preço às 08h15; pedir até 08h30, idealmente antes. Trajeto noturno simulado: cerca de uma hora; trânsito da manhã pode variar. Chegar antes das 10h.','Museu Garoto Vila Velha'],
 ['10:30','Chocotour Museu Garoto','Ingresso','Chegar antes das 10h (30 minutos de antecedência obrigatória). Praça Meyerfreund, 1, Glória, Vila Velha. Levar ingressos e documentação da meia-entrada. Bermuda jeans abaixo do joelho e tênis fechado recomendado; sem traje de banho.','Museu Garoto Vila Velha','https://site.bileto.sympla.com.br/chocotourgaroto/'],
-['13:15','Almoço · a escolher','Comida','Após Chococoffee e loja de chocolates. Praia da Costa é uma possibilidade; restaurante em aberto.','Praia da Costa Vila Velha'],
-['14:30','Convento da Penha','Passeio','Visita religiosa: camiseta ou camisa e bermuda comprida ou calça; evitar traje de banho, regata e shorts curtos.','Convento da Penha Vila Velha','https://conventodapenha.org.br/horarios-de-funcionamento/'],['12:00','Chococoffee','Ingresso','Degustação guiada de cafés e chocolates, três tabletes por participante, duração de 45 minutos. Mesmo endereço do museu.','Museu Garoto Vila Velha','https://site.bileto.sympla.com.br/chocotourgaroto/'],['12:45','Loja Garoto','Compras','Compras opcionais após as experiências.','Museu Garoto Vila Velha'],['16:30','Retorno a Guarapari','Transporte','Horário sugerido, conforme o andamento do passeio.','Centro Guarapari']]],
+['13:15','Almoço no Mahai','Comida','Após Chococoffee, seguir diretamente ao restaurante.','Mahai, Praia da Costa, Vila Velha'],
+['Não realizado','Convento da Penha — não visitado','Passeio','Visita retirada do roteiro realizado.',''],['12:00','Chococoffee','Ingresso','Degustação guiada de cafés e chocolates, três tabletes por participante, duração de 45 minutos. Mesmo endereço do museu.','Museu Garoto Vila Velha','https://site.bileto.sympla.com.br/chocotourgaroto/'],['11:33','Loja Garoto','Compras','Compras opcionais após as experiências.','Museu Garoto Vila Velha'],['14:29','Retorno a Guarapari','Transporte','Horário do registro da corrida de volta.','Centro Guarapari']]],
 ['15','Ter','Canoa e Três Praias',[
-['Manhã · a confirmar','Canoa polinésia · Mare’are’a Va’a','Passeio','Escolha confirmada do clube local em vez de Santa Mônica: falar com Luciano Fernandes. Base Praia das Castanheiras/Praia do Meio, no Centro. Dia 15 sugerido; confirmar horário, duas vagas, valor, duração, ponto exato e condições do mar.','Praia das Castanheiras, Centro, Guarapari, ES, Brasil','https://www.instagram.com/marearea.vaa/'],
-['Manhã','Café e trilha das Três Praias','Passeio','Prioridade da viagem. Acesso público pela trilha próxima aos Adventistas/Alphaville. Levar água, lanche e tênis; não atravessar costões com maré desfavorável.','Trilha de acesso principal Três Praias, Guarapari'],
+['04:50','Canoa polinésia · Mare’are’a Va’a','Passeio','Reserva confirmada para dois com Luciano. Chegar às 04h40; base nas Castanheiras/Praia do Meio. Confirmar ponto exato e condições do mar. Pix previsto para o dia do passeio; não registrar como pago antes da confirmação.','Praia das Castanheiras, Centro, Guarapari, ES, Brasil','https://www.instagram.com/marearea.vaa/'],
+['08:30','Café e trilha das Três Praias','Passeio','Prioridade da viagem. Acesso público pela trilha próxima aos Adventistas/Alphaville. Levar água, lanche e tênis; não atravessar costões com maré desfavorável.','Trilha de acesso principal Três Praias, Guarapari'],
 ['12:30','Almoço · a escolher','Comida','Levar lanche para a trilha, que tem pouca estrutura; escolher restaurante após o passeio.',''],
-['Tarde','Praia de Setiba','Passeio','Segunda parada planejada após Três Praias e almoço. Se a remada atrasar, o tempo mudar ou houver cansaço, priorizar Três Praias e deixar Setiba como alternativa.','Praia de Setiba, Guarapari, ES, Brasil']]],
+['14:00','Praia de Setiba','Passeio','Segunda parada planejada após Três Praias e almoço. Se a remada atrasar, o tempo mudar ou houver cansaço, priorizar Três Praias e deixar Setiba como alternativa.','Praia de Setiba, Guarapari, ES, Brasil']]],
 ['16','Qua','Volta',[
 ['Até 11:00','Checkout · Airbnb','Hospedagem','Prazo confirmado: sair antes das 11h de 16/12. Organizar malas e conferir o imóvel pela manhã. Consultar anfitriã sobre guarda de malas ou saída estendida; não presumir autorização.'],
 ['13:40','Ônibus de volta · Itapemirim','Transporte','Horário confirmado pelo viajante: 13h40. Após checkout antes das 11h, almoçar cedo ou levar lanche. Meta: chegar ao terminal às 12h40, com uma hora de antecedência. Conferir terminal no bilhete; sair do Centro com margem para o trânsito.','Rodoshopping Guarapari']]]
 ];
 const all = itinerary.flatMap(([day,,,items]) => items.map(([time,title,category,note,place,link],i)=>({id:day+'-'+i,date:'2026-12-'+day,time,title,category,note,place,link})));
-all.sort((a,b)=>a.date.localeCompare(b.date)||(a.date==='2026-12-11'?(['11-0','11-1','11-2','11-4','11-3'].indexOf(a.id)-['11-0','11-1','11-2','11-4','11-3'].indexOf(b.id)):a.date==='2026-12-13'?(['13-0','13-2','13-3','13-1'].indexOf(a.id)-['13-0','13-2','13-3','13-1'].indexOf(b.id)):a.date==='2026-12-14'?(['14-0','14-1','14-4','14-5','14-2','14-3','14-6'].indexOf(a.id)-['14-0','14-1','14-4','14-5','14-2','14-3','14-6'].indexOf(b.id)):0));
+all.sort((a,b)=>a.date.localeCompare(b.date)||(a.date==='2026-12-11'?(['11-0','11-1','11-2','11-4','11-3'].indexOf(a.id)-['11-0','11-1','11-2','11-4','11-3'].indexOf(b.id)):a.date==='2026-12-13'?(['13-0','13-2','13-3','13-1'].indexOf(a.id)-['13-0','13-2','13-3','13-1'].indexOf(b.id)):a.date==='2026-12-14'?(['14-0','14-1','14-5','14-4','14-2','14-6','14-3'].indexOf(a.id)-['14-0','14-1','14-5','14-4','14-2','14-6','14-3'].indexOf(b.id)):0));
 const reservations=[
 ['11-0',1258,'Airbnb MiraSena · 11 a 16/12','Pago em 02/12/2026. 6x de R$ 209,67 para dois. Check-in 11/12 às 14h; checkout 16/12 às 11h. Guarda de malas a confirmar.'],
 ['10-0',1211.24,'Passagens Itapemirim · ida e volta','Compra confirmada em 03/12/2026 (data do comprovante a validar). 5x de R$ 242,25 para dois. Embarque em 10/12 e retorno em 16/12.'],
 ['12-0',10,'Parque Morro da Pescaria','Taxa para duas pessoas.'],
-['14-1',57.75,'Chocotour Museu Garoto · 10h30','Uma inteira e uma meia, incluindo taxas. Chegada até 10h.'],['14-4',115.50,'Chococoffee · 12h00','Uma inteira e uma meia, incluindo taxas. Duração 45 minutos.'],
-['15-0',0,'Canoa polinésia · Mare’are’a Va’a','Clube escolhido nas Castanheiras/Praia do Meio. Horário, valor e reserva para dois ainda a confirmar com Luciano.']
+['14-1',57.75,'Chocotour Museu Garoto · 10h30','Uma inteira e uma meia, incluindo taxas. Chegada até 10h.'],['14-4',115.50,'Chococoffee · 12h00','Valor dos ingressos antes de eventual custo de parcelamento. Duração 45 minutos; conferir valor cobrado em Gastos.'],
+['15-0',140,'Canoa polinésia · Mare’are’a Va’a · 04h50','Reserva confirmada para dois. Pix pendente; confirmar ponto de embarque.']
 ];
 const main=document.querySelector('#main'), nav=document.querySelector('#nav'), editor=document.querySelector('#editor');
 const confirmedPurchases=[
@@ -57,6 +57,7 @@ function seedPurchases(){
 let state=empty();
 try {state=JSON.parse(localStorage.getItem('guarapari-v1'))||empty()} catch {}
 seedPurchases();
+for(const e of state.expenses){if(['confirmed-airbnb','confirmed-bus'].includes(e.sourceId||e.id)||['10-0','11-0'].includes(e.activity)){if(!e.allocation)e.allocation='half';if(!e.installments)e.installments=e.activity==='11-0'||e.id==='confirmed-airbnb'?6:5;}}
 const today=new Intl.DateTimeFormat('sv-SE',{timeZone:'America/Sao_Paulo'}).format(new Date());
 let day=itinerary.findIndex(([d])=>'2026-12-'+d===today); if(day<0)day=1;
 let screen='Hoje', view='list', selectedMap='';
@@ -82,8 +83,8 @@ function mergeBatch(d){
  if(state.importedBatches[d.id]===true)return false;
  const matched=new Set();
  for(const x of d.expenses){
-  const existing=state.expenses.find(e=>e.id===x.id)||state.expenses.find(e=>!matched.has(e.id)&&e.date===x.date&&e.cents===x.cents&&e.category===x.category&&[x.title,...(Array.isArray(x.aliases)?x.aliases.filter(plain):[])].some(t=>norm(t)===norm(e.title)));
-  const record={id:x.id,date:x.date,title:x.title,category:x.category,note:x.note,cents:x.cents,payment:x.payment==='benefit'?'benefit':'other',split:['individual','shared','pending','benefit'].includes(x.split)?x.split:'pending',activity:originalActivities.has(x.activity)?x.activity:''};
+  const existing=state.expenses.find(e=>e.id===x.id||e.sourceId===x.id)||state.expenses.find(e=>!matched.has(e.id)&&e.date===x.date&&(e.cents===x.cents||(Array.isArray(x.oldCents)&&x.oldCents.includes(e.cents)))&&e.category===x.category&&[x.title,...(Array.isArray(x.aliases)?x.aliases.filter(plain):[])].some(t=>norm(t)===norm(e.title)));
+  const record={id:x.id,sourceId:x.id,date:x.date,title:x.title,category:x.category,note:x.note,cents:x.cents,payment:x.payment==='benefit'?'benefit':'other',split:['individual','shared','pending','benefit'].includes(x.split)?x.split:'pending',activity:originalActivities.has(x.activity)?x.activity:'',...financeFields(x)};
   if(existing){matched.add(existing.id);Object.assign(existing,record,{id:existing.id,activity:record.activity||existing.activity||''});}
   else {state.expenses.push(record);matched.add(record.id);}
  }
@@ -103,6 +104,41 @@ function importFromLink(){
   else if(confirm('Adicionar '+d.expenses.length+' registros de gastos sem apagar os existentes?')){mergeBatch(d);screen='Gastos'}
   history.replaceState(null,'',location.pathname+location.search);
  }catch{alert('Não foi possível importar pelo link. Use o arquivo de gastos na aba Gastos.')}
+}
+function financeFields(x){
+ const payer=['titular','adicional','pix','outro','beneficio','incerto'].includes(x.payer)?x.payer:'incerto';
+ const allocation=['half','g','c','custom','pending','benefit'].includes(x.allocation)?x.allocation:(x.payment==='benefit'?'benefit':x.split==='shared'?'half':'pending');
+ const g=Number.isSafeInteger(x.gabrielCents)&&x.gabrielCents>=0&&x.gabrielCents<=x.cents?x.gabrielCents:null;
+ const n=Number.isSafeInteger(x.installments)&&x.installments>=1&&x.installments<=48?x.installments:0;
+ const quotes=Array.isArray(x.quotes)?x.quotes.filter(q=>q&&Number.isSafeInteger(q.n)&&q.n>=2&&q.n<=48&&Number.isSafeInteger(q.total)&&q.total>=x.cents&&Number.isSafeInteger(q.each)&&q.each>0).slice(0,47):[];
+ return {payer,allocation,gabrielCents:g,installments:n,quotes};
+}
+function allocation(e){
+ const f=financeFields(e);
+ if(e.payment==='benefit'||f.allocation==='benefit')return [0,0,0,e.cents];
+ if(f.allocation==='half'){const g=Math.ceil(e.cents/2);return [g,e.cents-g,0,0]}
+ if(f.allocation==='g')return [e.cents,0,0,0];
+ if(f.allocation==='c')return [0,e.cents,0,0];
+ if(f.allocation==='custom'&&f.gabrielCents!==null)return [f.gabrielCents,e.cents-f.gabrielCents,0,0];
+ return [0,0,e.cents,0];
+}
+const money=c=>brl(c/100);
+function financeDashboard(){
+ const es=state.expenses, sum=es.reduce((s,e)=>s+e.cents,0), a=es.reduce((s,e)=>s.map((v,i)=>v+allocation(e)[i]),[0,0,0,0]);
+ const fixed=es.filter(e=>['confirmed-airbnb','confirmed-bus'].includes(e.sourceId||e.id)||['10-0','11-0'].includes(e.activity)).reduce((s,e)=>s+e.cents,0);
+ const cats=Object.entries(es.reduce((o,e)=>(o[e.category]=(o[e.category]||0)+e.cents,o),{})).sort((a,b)=>b[1]-a[1]);
+ const payLabels={titular:'Itaú titular',adicional:'Itaú adicional',pix:'Pix',outro:'Outro',beneficio:'Benefício',incerto:'Meio a confirmar'};
+ const pays=Object.entries(es.reduce((o,e)=>{const p=e.payment==='benefit'?'beneficio':financeFields(e).payer;o[p]=(o[p]||0)+e.cents;return o},{}));
+ const installments=es.filter(e=>financeFields(e).installments>1||['confirmed-airbnb','confirmed-bus'].includes(e.sourceId||e.id));
+ const quoted=es.filter(e=>financeFields(e).quotes.length);
+ const bar=(label,v)=>'<div style="margin:.7rem 0"><small>'+esc(label)+' · '+money(v)+'</small><div style="height:7px;background:#dce5e1;border-radius:8px"><div style="height:7px;background:#007669;border-radius:8px;width:'+Math.min(100,100*v/(sum||1))+'%"></div></div></div>';
+ return '<section class="summary"><small>Demonstrativo de despesas · competência</small><h2>'+money(sum)+'</h2><p>Hospedagem e passagens: '+money(fixed)+'<br>Demais despesas: '+money(sum-fixed)+'<br>Benefícios: '+money(a[3])+'<br>Desembolso sem benefícios: '+money(sum-a[3])+'</p></section>'+
+ '<article><h3>Por categoria</h3>'+cats.map(([k,v])=>bar(k,v)).join('')+'</article>'+
+ '<article><h3>Rateio do casal</h3><p>Gabriel: <strong>'+money(a[0])+'</strong><br>Carol: <strong>'+money(a[1])+'</strong><br>A confirmar: '+money(a[2])+'<br>Benefício fora do rateio: '+money(a[3])+'</p><p><small>Se todo o pendente for dividido igualmente: Gabriel '+money(a[0]+Math.ceil(a[2]/2))+' · Carol '+money(a[1]+Math.floor(a[2]/2))+'. Não equivale a reembolso: faltam pagamentos de cada um.</small></p><p>Edite cada lançamento para corrigir responsável e meio de pagamento.</p></article>'+
+ '<article><h3>Por meio de pagamento</h3>'+pays.map(([k,v])=>'<p>'+esc(payLabels[k]||k)+' · '+money(v)+'</p>').join('')+'<small>Valores das compras inteiras, não total da próxima fatura.</small></article>'+
+ '<article><h3>Parcelamentos já realizados</h3>'+installments.map(e=>{const n=financeFields(e).installments||((e.sourceId||e.id)==='confirmed-airbnb'?6:5);return '<p>'+esc(e.title)+' · '+n+'x de aproximadamente '+money(Math.round(e.cents/n))+'<br><small>Total '+money(e.cents)+'; conferir centavos e primeira fatura no banco.</small></p>'}).join('')+'</article>'+
+ '<article><h3>Comparar ofertas de parcelamento</h3><p>Simulações, sem contratar ou alterar os gastos.</p>'+quoted.map(e=>'<details><summary>'+esc(e.title)+' · '+money(e.cents)+'</summary>'+financeFields(e).quotes.map(q=>'<p>'+q.n+'x '+money(q.each)+' · total '+money(q.total)+' · acréscimo '+money(q.total-e.cents)+'</p>').join('')+'</details>').join('')+
+ '<form id="credit-calc"><label>Fatura total (R$)<input name="bill" type="number" min="0" step=".01" required></label><label>Entrada disponível (R$)<input name="entry" type="number" min="0" step=".01" required></label><label>Valor total das parcelas oferecidas, sem entrada (R$)<input name="quote" type="number" min="0" step=".01" required></label><label>Número de parcelas<input name="n" type="number" min="1" max="48" step="1" required></label><button class="primary">Simular</button><p id="credit-result" role="status"></p></form><small>Compare CET, IOF e primeira fatura no Itaú. Evite rotativo; pagar parte sem contratação expressa pode gerar juros. Não há conexão com o banco.</small></article>';
 }
 function expenseDays(){
  const trip=state.expenses.filter(e=>e.date>='2026-12-10'&&e.date<='2026-12-16'), amount=trip.reduce((n,e)=>n+e.cents,0), benefit=trip.filter(e=>e.payment==='benefit').reduce((n,e)=>n+e.cents,0);
@@ -223,7 +259,7 @@ function times(a){const start=new Date(a.date+'T'+a.time+':00-03:00');return [st
 function timed(a){return /^\d\d:\d\d$/.test(a.time)}
 function google(a){return timed(a)?'https://calendar.google.com/calendar/render?'+new URLSearchParams({action:'TEMPLATE',text:a.title,dates:times(a).join('/'),details:a.note,location:a.place||'',ctz:'America/Sao_Paulo'}):''}
 function card(a){
- const changedMedia=['11-2','11-3','12-1','12-3','15-0','15-1','15-2'];
+ const changedMedia=['11-2','11-3','12-1','12-3','14-2','14-3','15-0','15-1','15-2'];
  const original=changedMedia.includes(a.id)?null:photos[a.id];
  const extras=changedMedia.includes(a.id)?[]:(extraPhotos[a.id]||[]);
  const replaceOriginal=['11-0','13-2'].includes(a.id);
@@ -319,18 +355,23 @@ function render(){
  }
  if(screen==='Comida')main.innerHTML='<h2>Almoços e jantares</h2>'+itinerary.map(([d,w])=>{const items=all.filter(a=>a.date.endsWith('-'+d)&&a.category==='Comida');return items.length?'<h3>'+w+' '+d+'/12</h3>'+items.map(card).join(''):''}).join('');
  if(screen==='Reservas')main.innerHTML='<h2>Reservas e ingressos</h2>'+reservations.map(([id,price,title,note])=>{const a=all.find(x=>x.id===id);const status=state.bookings[id]||'A confirmar';return '<article><small>'+a.date.slice(-2)+'/12 · '+status+'</small><h3>'+title+'</h3><p>'+note+(price?' '+brl(price)+' para dois.':'')+'</p><div class="actions">'+link('Consultar',a.link)+route('Abrir rota no Google Maps',map(a.place))+action('Alterar status','booking',id)+action('Registrar gasto','expense',id)+'</div></article>'}).join('');
- if(screen==='Gastos')main.innerHTML='<h2>Gastos da viagem</h2><div class="summary">Total pago<br><strong>'+brl(total())+'</strong><p>Hospedagem e passagens confirmadas: R$ 2.469,24 para dois (R$ 1.234,62 por pessoa). Ingressos e passeios são registrados abaixo; canoa a cotar. O total inclui hospedagem e passagens.</p><p><strong>Parcelas por pessoa</strong><br>Jan–mai/2027: R$ 225,96/mês<br>Jun/2027: R$ 104,84<br><small>Projeção com primeira fatura em janeiro; confirmar fechamento do cartão. Ajustes de centavos possíveis.</small></p>'+action('Registrar gasto','expense')+'</div>'+expenseDays()+'<div class="actions">'+action('Exportar backup','backup')+action('Importar gastos ou backup','restore')+'</div><input hidden id="restore" type="file" accept=".json,application/json">';
+ if(screen==='Gastos'){
+ main.innerHTML='<h2>Gastos da viagem</h2>'+financeDashboard()+'<div class="actions">'+action('Registrar gasto','expense')+action('Exportar backup','backup')+action('Importar gastos ou backup','restore')+'</div>'+expenseDays()+'<input hidden id="restore" type="file" accept=".json,application/json">';
+ document.querySelector('#credit-calc').onsubmit=ev=>{ev.preventDefault();const d=Object.fromEntries(new FormData(ev.target));const b=Math.round(Number(d.bill)*100),en=Math.round(Number(d.entry)*100),q=Math.round(Number(d.quote)*100),n=Number(d.n),r=document.querySelector('#credit-result');if(en>b||q<b-en||n<1||n>48||!Number.isInteger(n)){r.textContent='Confira entrada, total das parcelas e prazo.';return}r.textContent='Saldo a financiar: '+money(b-en)+' · '+n+'x de aproximadamente '+money(Math.round(q/n))+' · custo total com entrada: '+money(en+q)+' · encargos: '+money(en+q-b);};
+ }
 }
 function download(name,data,type){const url=URL.createObjectURL(new Blob([data],{type}));const a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
 const categories=['Comida','Ingresso','Hospedagem','Transporte','Compras','Passeio','Outros'];
 function expense(id,existing){
  const a=all.find(x=>x.id===id), group=reservations.find(r=>r[0]===id);
  const item=existing||{date:a?.date||'2026-12-'+itinerary[day][0],title:a?.title||'',category:a?.category||'Comida',note:'',cents:null};
- editor.innerHTML='<form><h2>'+ (existing?'Editar gasto':'Registrar gasto')+'</h2><label>Local ou descrição<input name="title" required maxlength="120" value="'+esc(item.title)+'"></label><label>Data<input name="date" type="date" required value="'+esc(item.date)+'"></label><label>Categoria<select name="category">'+categories.map(c=>'<option '+(c===item.category?'selected':'')+'>'+c+'</option>').join('')+'</select></label><label>Valor pago pelos dois<input name="amount" required inputmode="decimal" placeholder="0,00" value="'+(item.cents==null?'':(item.cents/100).toFixed(2).replace('.',','))+'"></label><label>Prato ou observação<input name="note" maxlength="250" value="'+esc(item.note)+'"></label><p id="notice" role="status"></p><div class="actions"><button class="primary">Salvar gasto</button><button type="button" data-op="close">Cancelar</button></div></form>';
+ const ff=financeFields(item), opts=(o,v)=>Object.entries(o).map(([k,l])=>'<option value="'+k+'" '+(k===v?'selected':'')+'>'+l+'</option>').join('');
+ editor.innerHTML='<form><h2>'+ (existing?'Editar gasto':'Registrar gasto')+'</h2><label>Local ou descrição<input name="title" required maxlength="120" value="'+esc(item.title)+'"></label><label>Data<input name="date" type="date" required value="'+esc(item.date)+'"></label><label>Categoria<select name="category">'+categories.map(c=>'<option '+(c===item.category?'selected':'')+'>'+c+'</option>').join('')+'</select></label><label>Valor pago pelos dois<input name="amount" required inputmode="decimal" placeholder="0,00" value="'+(item.cents==null?'':(item.cents/100).toFixed(2).replace('.',','))+'"></label><label>Prato ou observação<input name="note" maxlength="250" value="'+esc(item.note)+'"></label><label>Rateio<select name="allocation">'+opts({pending:'A confirmar',half:'50/50',g:'Gabriel',c:'Carol',custom:'Valores diferentes',benefit:'Benefício'},ff.allocation)+'</select></label><label>Parte de Gabriel (R$, se valores diferentes)<input name="gabriel" type="number" min="0" step=".01" value="'+(ff.gabrielCents===null?'':ff.gabrielCents/100)+'"></label><label>Meio de pagamento<select name="payer">'+opts({incerto:'A confirmar',titular:'Itaú titular',adicional:'Itaú adicional',pix:'Pix',outro:'Outro',beneficio:'Benefício'},ff.payer)+'</select></label><label>Parcelas contratadas (0 = não confirmado)<input name="installments" type="number" min="0" max="48" step="1" value="'+ff.installments+'"></label><p id="notice" role="status"></p><div class="actions"><button class="primary">Salvar gasto</button><button type="button" data-op="close">Cancelar</button></div></form>';
  editor.querySelector('form').onsubmit=e=>{
   e.preventDefault();const d=Object.fromEntries(new FormData(e.target));const value=d.amount.trim();const cents=Math.round(Number(value.replace(',','.'))*100);
   if(!/^\d{1,7}([,.]\d{1,2})?$/.test(value)||cents<=0||!d.title.trim()){editor.querySelector('#notice').textContent='Preencha a descrição e um valor maior que zero.';return}
-  const record={...(existing||{}),id:existing?.id||Date.now().toString(36),date:d.date,title:d.title.trim(),category:d.category,note:d.note,cents,activity:id||existing?.activity||''};
+  const gc=d.gabriel===''?null:Math.round(Number(d.gabriel)*100);if(d.allocation==='custom'&&(gc===null||gc<0||gc>cents)){editor.querySelector('#notice').textContent='Informe a parte de Gabriel entre zero e o total.';return}
+  const record={...(existing||{}),id:existing?.id||Date.now().toString(36),date:d.date,title:d.title.trim(),category:d.category,note:d.note,cents,activity:id||existing?.activity||'',...financeFields({...(existing||{}),cents,allocation:d.allocation,payer:d.payer,gabrielCents:gc,installments:Number(d.installments)}),payment:d.allocation==='benefit'?'benefit':'other',split:d.allocation==='half'?'shared':d.allocation==='benefit'?'benefit':d.allocation==='pending'?'pending':'individual'};
   const previous=existing|| (group&&state.expenses.find(x=>x.activity===id));
   state.expenses=previous?state.expenses.map(x=>x.id===previous.id?{...record,id:x.id}:x):[...state.expenses,record];
   save();editor.close();render();
