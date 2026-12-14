@@ -13,14 +13,14 @@ const itinerary = [
 ['Noite','Jantar · a escolher','Comida','Sem restaurante definido. Kebab’s também pode ser opção à noite.','']]],
 ['13','Dom','Missa e Enseada Azul',[
 ['09:00','Missa na Antiga Matriz','Passeio','Centro histórico de Guarapari, Ladeira Salvador Souza. Horário regular publicado: domingo às 9h. Reconfirmar. Usar roupa apropriada à igreja.','Antiga Matriz Nossa Senhora da Conceição Guarapari'],
-['Manhã','Praia da Bacutia','Passeio','Visitar também a Praia dos Padres, vizinha da Bacutia. Acesso por trilha/escadas; avaliar condições locais. Meaípe, Pescadores e Urubu são paradas extras se houver tempo e acesso seguro.','Praia da Bacutia Guarapari'],
+['Após Peracanga','Praia da Bacutia','Passeio','Visitar também a Praia dos Padres, vizinha da Bacutia. Acesso por trilha/escadas; avaliar condições locais. Meaípe, Pescadores e Urubu são paradas extras se houver tempo e acesso seguro.','Praia da Bacutia Guarapari'],
 ['12:30','Almoço na Cabana Peracanga','Comida','Escolha indicada pelo viajante. Rua Servidão III, Península de Guaibura, Enseada Azul (não na Praia de Meaípe). Telefone (27) 99204-2272.','Cabana Peracanga, Rua Servidão III, Guarapari','https://www.instagram.com/cabanaperacanga/'],
 ['Tarde','Praia de Peracanga','Passeio','Praia dos Bairristas como extensão opcional pelo lado norte, se acesso e condições permitirem.','Praia de Peracanga Guarapari']]],
 ['14','Seg','Vila Velha',[
-['08:30','Uber para Vila Velha','Transporte','Saída sugerida se o ingresso das 10h for confirmado.','Museu Garoto Vila Velha'],
-['10:00','Chocotour Garoto','Ingresso','Museu, café e loja. R$ 70 para dois como referência. Vagas e tarifa a confirmar. Usar camiseta, calça leve ou bermuda comprida e tênis fechado; sem traje de banho ou shorts acima da meia-coxa.','Museu Garoto Vila Velha','https://bileto.sympla.com.br/event/114042'],
-['12:30','Almoço · a escolher','Comida','Praia da Costa é uma possibilidade de região, não restaurante definido. Dia de passeio urbano, sem banho de mar previsto.','Praia da Costa Vila Velha'],
-['14:00','Convento da Penha','Passeio','Visita religiosa: camiseta ou camisa, calça leve e tênis; evitar roupa de banho, regata e shorts curtos. Conferir horários atualizados no site oficial.','Convento da Penha Vila Velha','https://conventodapenha.org.br/horarios-de-funcionamento/']]],
+['08:15','Uber para Vila Velha','Transporte','Consultar preço às 08h15; pedir até 08h30, idealmente antes. Trajeto noturno simulado: cerca de uma hora; trânsito da manhã pode variar. Chegar antes das 10h.','Museu Garoto Vila Velha'],
+['10:30','Chocotour Museu Garoto','Ingresso','Chegar antes das 10h (30 minutos de antecedência obrigatória). Praça Meyerfreund, 1, Glória, Vila Velha. Levar ingressos e documentação da meia-entrada. Bermuda jeans abaixo do joelho e tênis fechado recomendado; sem traje de banho.','Museu Garoto Vila Velha','https://site.bileto.sympla.com.br/chocotourgaroto/'],
+['13:15','Almoço · a escolher','Comida','Após Chococoffee e loja de chocolates. Praia da Costa é uma possibilidade; restaurante em aberto.','Praia da Costa Vila Velha'],
+['14:30','Convento da Penha','Passeio','Visita religiosa: camiseta ou camisa e bermuda comprida ou calça; evitar traje de banho, regata e shorts curtos.','Convento da Penha Vila Velha','https://conventodapenha.org.br/horarios-de-funcionamento/'],['12:00','Chococoffee','Ingresso','Degustação guiada de cafés e chocolates, três tabletes por participante, duração de 45 minutos. Mesmo endereço do museu.','Museu Garoto Vila Velha','https://site.bileto.sympla.com.br/chocotourgaroto/'],['12:45','Loja Garoto','Compras','Compras opcionais após as experiências.','Museu Garoto Vila Velha'],['16:30','Retorno a Guarapari','Transporte','Horário sugerido, conforme o andamento do passeio.','Centro Guarapari']]],
 ['15','Ter','Canoa e Três Praias',[
 ['Manhã · a confirmar','Canoa polinésia · Mare’are’a Va’a','Passeio','Escolha confirmada do clube local em vez de Santa Mônica: falar com Luciano Fernandes. Base Praia das Castanheiras/Praia do Meio, no Centro. Dia 15 sugerido; confirmar horário, duas vagas, valor, duração, ponto exato e condições do mar.','Praia das Castanheiras, Centro, Guarapari, ES, Brasil','https://www.instagram.com/marearea.vaa/'],
 ['Manhã','Café e trilha das Três Praias','Passeio','Prioridade da viagem. Acesso público pela trilha próxima aos Adventistas/Alphaville. Levar água, lanche e tênis; não atravessar costões com maré desfavorável.','Trilha de acesso principal Três Praias, Guarapari'],
@@ -31,12 +31,12 @@ const itinerary = [
 ['13:40','Ônibus de volta · Itapemirim','Transporte','Horário confirmado pelo viajante: 13h40. Após checkout antes das 11h, almoçar cedo ou levar lanche. Meta: chegar ao terminal às 12h40, com uma hora de antecedência. Conferir terminal no bilhete; sair do Centro com margem para o trânsito.','Rodoshopping Guarapari']]]
 ];
 const all = itinerary.flatMap(([day,,,items]) => items.map(([time,title,category,note,place,link],i)=>({id:day+'-'+i,date:'2026-12-'+day,time,title,category,note,place,link})));
-all.sort((a,b)=>a.date.localeCompare(b.date)||(a.date==='2026-12-11'?(['11-0','11-1','11-2','11-4','11-3'].indexOf(a.id)-['11-0','11-1','11-2','11-4','11-3'].indexOf(b.id)):0));
+all.sort((a,b)=>a.date.localeCompare(b.date)||(a.date==='2026-12-11'?(['11-0','11-1','11-2','11-4','11-3'].indexOf(a.id)-['11-0','11-1','11-2','11-4','11-3'].indexOf(b.id)):a.date==='2026-12-13'?(['13-0','13-2','13-3','13-1'].indexOf(a.id)-['13-0','13-2','13-3','13-1'].indexOf(b.id)):a.date==='2026-12-14'?(['14-0','14-1','14-4','14-5','14-2','14-3','14-6'].indexOf(a.id)-['14-0','14-1','14-4','14-5','14-2','14-3','14-6'].indexOf(b.id)):0));
 const reservations=[
 ['11-0',1258,'Airbnb MiraSena · 11 a 16/12','Pago em 02/12/2026. 6x de R$ 209,67 para dois. Check-in 11/12 às 14h; checkout 16/12 às 11h. Guarda de malas a confirmar.'],
 ['10-0',1211.24,'Passagens Itapemirim · ida e volta','Compra confirmada em 03/12/2026 (data do comprovante a validar). 5x de R$ 242,25 para dois. Embarque em 10/12 e retorno em 16/12.'],
 ['12-0',10,'Parque Morro da Pescaria','Taxa para duas pessoas.'],
-['14-1',70,'Chocotour Garoto','Referência de reportagem.'],
+['14-1',57.75,'Chocotour Museu Garoto · 10h30','Uma inteira e uma meia, incluindo taxas. Chegada até 10h.'],['14-4',115.50,'Chococoffee · 12h00','Uma inteira e uma meia, incluindo taxas. Duração 45 minutos.'],
 ['15-0',0,'Canoa polinésia · Mare’are’a Va’a','Clube escolhido nas Castanheiras/Praia do Meio. Horário, valor e reserva para dois ainda a confirmar com Luciano.']
 ];
 const main=document.querySelector('#main'), nav=document.querySelector('#nav'), editor=document.querySelector('#editor');
@@ -74,7 +74,7 @@ function applyLocalActivities(){
  }
 }
 function validBatch(d){
- return d&&d.kind==='guarapari-expenses-v1'&&safeId(d.id)&&Array.isArray(d.expenses)&&d.expenses.length>0&&d.expenses.length<=100&&new Set(d.expenses.map(x=>x.id)).size===d.expenses.length&&d.expenses.every(x=>x&&safeId(x.id)&&batchDate.test(x.date)&&plain(x.title)&&x.title.trim()&&plain(x.note)&&['Comida','Ingresso','Hospedagem','Transporte','Compras','Passeio','Outros'].includes(x.category)&&Number.isSafeInteger(x.cents)&&x.cents>0)&&(!d.activities||(Array.isArray(d.activities)&&d.activities.every(x=>x&&originalActivities.has(x.id)&&plain(x.title)&&plain(x.note))));
+ return d&&d.kind==='guarapari-expenses-v1'&&safeId(d.id)&&Array.isArray(d.expenses)&&d.expenses.length>0&&d.expenses.length<=100&&new Set(d.expenses.map(x=>x.id)).size===d.expenses.length&&d.expenses.every(x=>x&&safeId(x.id)&&batchDate.test(x.date)&&plain(x.title)&&x.title.trim()&&plain(x.note)&&['Comida','Ingresso','Hospedagem','Transporte','Compras','Passeio','Outros'].includes(x.category)&&Number.isSafeInteger(x.cents)&&x.cents>0)&&(!d.bookings||(Array.isArray(d.bookings)&&d.bookings.every(b=>b&&reservations.some(r=>r[0]===b.id)&&['Pago','Reservado','Concluído'].includes(b.status))))&&(!d.activities||(Array.isArray(d.activities)&&d.activities.every(x=>x&&originalActivities.has(x.id)&&plain(x.title)&&plain(x.note))));
 }
 function mergeBatch(d){
  if(!validBatch(d))throw Error('Lote inválido');
@@ -85,10 +85,11 @@ function mergeBatch(d){
   const existing=state.expenses.find(e=>e.id===x.id)||state.expenses.find(e=>!matched.has(e.id)&&e.date===x.date&&e.cents===x.cents&&e.category===x.category&&[x.title,...(Array.isArray(x.aliases)?x.aliases.filter(plain):[])].some(t=>norm(t)===norm(e.title)));
   const record={id:x.id,date:x.date,title:x.title,category:x.category,note:x.note,cents:x.cents,payment:x.payment==='benefit'?'benefit':'other',split:['individual','shared','pending','benefit'].includes(x.split)?x.split:'pending',activity:originalActivities.has(x.activity)?x.activity:''};
   if(existing){matched.add(existing.id);Object.assign(existing,record,{id:existing.id,activity:record.activity||existing.activity||''});}
-  else state.expenses.push(record);
+  else {state.expenses.push(record);matched.add(record.id);}
  }
  state.activityNotes=state.activityNotes||{};
  for(const a of d.activities||[]){state.activityNotes[a.id]={title:a.title,note:a.note};if(a.done===true)state.done[a.id]=true}
+ for(const b of d.bookings||[]){if(reservations.some(r=>r[0]===b.id)&&['Pago','Reservado','Concluído'].includes(b.status)){if(state.bookings[b.id]!=='Concluído')state.bookings[b.id]=b.status}}
  state.importedBatches[d.id]=true;applyLocalActivities();
  if(!save())throw Error('Falha ao salvar');
  return true;
@@ -104,8 +105,9 @@ function importFromLink(){
  }catch{alert('Não foi possível importar pelo link. Use o arquivo de gastos na aba Gastos.')}
 }
 function expenseDays(){
+ const trip=state.expenses.filter(e=>e.date>='2026-12-10'&&e.date<='2026-12-16'), amount=trip.reduce((n,e)=>n+e.cents,0), benefit=trip.filter(e=>e.payment==='benefit').reduce((n,e)=>n+e.cents,0);
  const days=[...new Set(state.expenses.map(e=>e.date))].sort();
- return days.map(d=>{
+ return '<section class="summary"><strong>Despesas durante a viagem: '+brl(amount/100)+'</strong><p>Benefício: '+brl(benefit/100)+' · Demais pagamentos: '+brl((amount-benefit)/100)+'</p></section>'+days.map(d=>{
   const entries=state.expenses.filter(e=>e.date===d), sum=entries.reduce((n,e)=>n+e.cents,0), benefit=entries.filter(e=>e.payment==='benefit').reduce((n,e)=>n+e.cents,0);
   return '<h3>'+esc(d.split('-').reverse().join('/'))+' · '+brl(sum/100)+'</h3>'+
   (benefit?'<p>Benefício: '+brl(benefit/100)+' · Outros pagamentos: '+brl((sum-benefit)/100)+'</p>':'')+
@@ -203,7 +205,7 @@ const route=(label,url)=>url?'<a class="action" href="'+esc(url)+'">'+label+'</a
 const coordinates={
  '12-0':[-20.65715,-40.46891], '13-0':[-20.668135,-40.495083],
  '14-0':[-20.338759,-40.308744], '14-1':[-20.338759,-40.308744],
- '14-2':[-20.33503,-40.2824],
+ '14-2':[-20.33503,-40.2824], '14-4':[-20.338759,-40.308744], '14-5':[-20.338759,-40.308744],
  '11-0':[-20.674746,-40.495926], '11-1':[-20.674746,-40.495926],
  '12-2':[-20.65731,-40.48442], '13-1':[-20.733237,-40.530454],
  '13-3':[-20.73079,-40.52611], '14-3':[-20.32931,-40.28707],
@@ -217,7 +219,7 @@ function openStreetMap([lat,lon]){
 const action=(label,op,id='')=>'<button data-op="'+op+'" data-id="'+id+'">'+label+'</button>';
 const total=()=>state.expenses.reduce((n,e)=>n+e.cents,0)/100;
 function save(){try{localStorage.setItem('guarapari-v1',JSON.stringify(state));return true}catch{alert('O navegador não conseguiu salvar os dados. Exporte um backup.');return false}}
-function times(a){const start=new Date(a.date+'T'+a.time+':00-03:00');return [start,new Date(+start+(a.id==='10-0'?470:60)*60000)].map(t=>t.toISOString().replace(/[-:]|\.\d{3}/g,''))}
+function times(a){const start=new Date(a.date+'T'+a.time+':00-03:00');return [start,new Date(+start+(a.id==='10-0'?470:a.id==='14-4'?45:60)*60000)].map(t=>t.toISOString().replace(/[-:]|\.\d{3}/g,''))}
 function timed(a){return /^\d\d:\d\d$/.test(a.time)}
 function google(a){return timed(a)?'https://calendar.google.com/calendar/render?'+new URLSearchParams({action:'TEMPLATE',text:a.title,dates:times(a).join('/'),details:a.note,location:a.place||'',ctz:'America/Sao_Paulo'}):''}
 function card(a){
@@ -317,7 +319,7 @@ function render(){
  }
  if(screen==='Comida')main.innerHTML='<h2>Almoços e jantares</h2>'+itinerary.map(([d,w])=>{const items=all.filter(a=>a.date.endsWith('-'+d)&&a.category==='Comida');return items.length?'<h3>'+w+' '+d+'/12</h3>'+items.map(card).join(''):''}).join('');
  if(screen==='Reservas')main.innerHTML='<h2>Reservas e ingressos</h2>'+reservations.map(([id,price,title,note])=>{const a=all.find(x=>x.id===id);const status=state.bookings[id]||'A confirmar';return '<article><small>'+a.date.slice(-2)+'/12 · '+status+'</small><h3>'+title+'</h3><p>'+note+(price?' '+brl(price)+' para dois.':'')+'</p><div class="actions">'+link('Consultar',a.link)+route('Abrir rota no Google Maps',map(a.place))+action('Alterar status','booking',id)+action('Registrar gasto','expense',id)+'</div></article>'}).join('');
- if(screen==='Gastos')main.innerHTML='<h2>Gastos da viagem</h2><div class="summary">Total pago<br><strong>'+brl(total())+'</strong><p>Hospedagem e passagens confirmadas: R$ 2.469,24 para dois (R$ 1.234,62 por pessoa). Atividades: R$ 80,00 de referências anteriores (parque e Chocotour), mais canoa a cotar; refeições e corridas variam.</p><p><strong>Parcelas por pessoa</strong><br>Jan–mai/2027: R$ 225,96/mês<br>Jun/2027: R$ 104,84<br><small>Projeção com primeira fatura em janeiro; confirmar fechamento do cartão. Ajustes de centavos possíveis.</small></p>'+action('Registrar gasto','expense')+'</div>'+expenseDays()+'<div class="actions">'+action('Exportar backup','backup')+action('Importar gastos ou backup','restore')+'</div><input hidden id="restore" type="file" accept=".json,application/json">';
+ if(screen==='Gastos')main.innerHTML='<h2>Gastos da viagem</h2><div class="summary">Total pago<br><strong>'+brl(total())+'</strong><p>Hospedagem e passagens confirmadas: R$ 2.469,24 para dois (R$ 1.234,62 por pessoa). Ingressos e passeios são registrados abaixo; canoa a cotar. O total inclui hospedagem e passagens.</p><p><strong>Parcelas por pessoa</strong><br>Jan–mai/2027: R$ 225,96/mês<br>Jun/2027: R$ 104,84<br><small>Projeção com primeira fatura em janeiro; confirmar fechamento do cartão. Ajustes de centavos possíveis.</small></p>'+action('Registrar gasto','expense')+'</div>'+expenseDays()+'<div class="actions">'+action('Exportar backup','backup')+action('Importar gastos ou backup','restore')+'</div><input hidden id="restore" type="file" accept=".json,application/json">';
 }
 function download(name,data,type){const url=URL.createObjectURL(new Blob([data],{type}));const a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
 const categories=['Comida','Ingresso','Hospedagem','Transporte','Compras','Passeio','Outros'];
@@ -393,7 +395,7 @@ document.addEventListener('change',async e=>{
  }catch{alert('Arquivo de backup inválido.')}
  e.target.value=''
 });
-const closetLooks=[[1,"10","Viagem","Embarque e chegada","Camiseta preta regular · bermuda jeans baggy · clog marrom-clara","Definido"],[2,"11","Praia","Areia Preta e Castanheiras","Camiseta marrom básica · short sálvia · Havaianas · óculos hexagonal","Proposta"],[3,"11","Noite","Jantar no Centro","Polo creme listrada de azul (já tenho) · short escuro seco · clog marrom-clara","Proposta"],[4,"12","Praia","Morro da Pescaria, Ermitão e Praia do Morro","Camiseta branca ou Aloha (se comprar) · short militar · Havaianas · óculos hexagonal","Proposta"],[5,"12","Noite","Jantar casual","Polo ou camisa de linho (se comprar); alternativa: polo listrada · short escuro seco · clog marrom-clara","Opcional"],[6,"13","Igreja","Missa na Antiga Matriz","Camiseta branca boxy limpa · jeans reto vintage · clog marrom-clara","Definido"],[7,"13","Praia","Bacutia, Padres, Peracanga e Cabana","Camiseta marrom básica limpa ou nova camiseta praiana · short sálvia · Havaianas · óculos hexagonal","Proposta"],[8,"13","Refeição","Jantar ou almoço especial","Polo creme (se comprar) ou polo listrada limpa · short azul-oceano seco · clog marrom-clara","Opcional"],[9,"14","Cultura","Chocotour e Convento da Penha","Camiseta branca boxy limpa ou outra básica · jeans reto vintage · clog marrom-clara","Proposta"],[10,"14","Noite","Passeio livre","Camiseta preta básica limpa · bermuda jeans baggy · clog marrom-clara","Opcional"],[11,"15","Praia","Canoa havaiana e Três Praias","Camiseta praiana (se comprar) ou básica limpa · short militar · Havaianas · óculos hexagonal","Proposta"],[12,"15","Noite","Último jantar","Polo listrada limpa ou polo nova · short escuro seco · clog marrom-clara","Opcional"],[13,"16","Viagem","Checkout, passeio e retorno","Camiseta preta básica limpa ou outra básica · bermuda jeans baggy · clog marrom-clara","Proposta"]];
+const closetLooks=[[1,"10","Viagem","Embarque e chegada","Camiseta preta regular · bermuda jeans baggy · clog marrom-clara","Definido"],[2,"11","Praia","Areia Preta e Castanheiras","Camiseta marrom básica · short sálvia · Havaianas · óculos hexagonal","Proposta"],[3,"11","Noite","Jantar no Centro","Polo creme listrada de azul (já tenho) · short escuro seco · clog marrom-clara","Proposta"],[4,"12","Praia","Morro da Pescaria, Ermitão e Praia do Morro","Camiseta branca ou Aloha (se comprar) · short militar · Havaianas · óculos hexagonal","Proposta"],[5,"12","Noite","Jantar casual","Polo ou camisa de linho (se comprar); alternativa: polo listrada · short escuro seco · clog marrom-clara","Opcional"],[6,"13","Igreja","Missa na Antiga Matriz","Camiseta branca boxy limpa · jeans reto vintage · clog marrom-clara","Definido"],[7,"13","Praia","Bacutia, Padres, Peracanga e Cabana","Camiseta marrom básica limpa ou nova camiseta praiana · short sálvia · Havaianas · óculos hexagonal","Proposta"],[8,"13","Refeição","Jantar ou almoço especial","Polo creme (se comprar) ou polo listrada limpa · short azul-oceano seco · clog marrom-clara","Opcional"],[9,"14","Cultura","Chocotour e Convento da Penha","Camiseta branca boxy ou azul-marinho Hering · bermuda jeans baggy abaixo do joelho · tênis fechado recomendado","Proposta"],[10,"14","Noite","Passeio livre","Camiseta preta básica limpa · bermuda jeans baggy · clog marrom-clara","Opcional"],[11,"15","Praia","Canoa havaiana e Três Praias","Camiseta praiana (se comprar) ou básica limpa · short militar · Havaianas · óculos hexagonal","Proposta"],[12,"15","Noite","Último jantar","Polo listrada limpa ou polo nova · short escuro seco · clog marrom-clara","Opcional"],[13,"16","Viagem","Checkout, passeio e retorno","Camiseta preta básica limpa ou outra básica · bermuda jeans baggy · clog marrom-clara","Proposta"]];
 const closetGroups=[["Camisetas e camisas",["Camiseta preta regular","1 camiseta branca (boxy)","Camiseta marrom básica","Polo creme listrada de azul (já tenho)","Compra opcional: camiseta praiana e/ou polo lisa"]],["Shorts e jeans",["Bermuda jeans baggy","Calça jeans reta vintage","Short de banho azul oceano","Short de banho verde militar","Short de banho verde-sálvia"]],["Calçados e acessórios",["Clog marrom-clara","Havaianas de dedo","Óculos hexagonais","Boné (se tiver)","Relógio","Casaco leve para ônibus"]],["Essenciais",["7 cuecas","Roupa de dormir","Protetor solar","Repelente","Saco para roupa molhada","Toalha de praia"]]];
 let closetDay='all',closetMode='looks';
 const closetDays=[['10','Qui','Embarque'],['11','Sex','Chegada e Centro'],['12','Sáb','Ermitão e Praia do Morro'],['13','Dom','Missa e Enseada Azul'],['14','Seg','Vila Velha'],['15','Ter','Canoa e Três Praias'],['16','Qua','Retorno']];
