@@ -60,7 +60,7 @@ seedPurchases();
 for(const e of state.expenses){if(['confirmed-airbnb','confirmed-bus'].includes(e.sourceId||e.id)||['10-0','11-0'].includes(e.activity)){if(!e.allocation)e.allocation='half';if(!e.installments)e.installments=e.activity==='11-0'||e.id==='confirmed-airbnb'?6:5;}}
 const today=new Intl.DateTimeFormat('sv-SE',{timeZone:'America/Sao_Paulo'}).format(new Date());
 let day=itinerary.findIndex(([d])=>'2026-12-'+d===today); if(day<0)day=1;
-let screen='Hoje', view='list', selectedMap='';
+let screen=today>'2026-12-16'?'Gastos':'Hoje', view='list', selectedMap='';
 
 const batchDate=/^\d{4}-\d{2}-\d{2}$/;
 const safeId=s=>typeof s==='string'&&/^[a-zA-Z0-9_-]{1,100}$/.test(s);
@@ -91,7 +91,7 @@ function mergeBatch(d){
  state.activityNotes=state.activityNotes||{};
  for(const a of d.activities||[]){state.activityNotes[a.id]={title:a.title,note:a.note};if(a.done===true)state.done[a.id]=true}
  for(const b of d.bookings||[]){if(reservations.some(r=>r[0]===b.id)&&['Pago','Reservado','Concluído'].includes(b.status)){if(state.bookings[b.id]!=='Concluído')state.bookings[b.id]=b.status}}
- state.importedBatches[d.id]=true;applyLocalActivities();
+ if(d.finance){const f=safeFinance(d.finance);if(f)state.finance=f;} state.importedBatches[d.id]=true;applyLocalActivities();
  if(!save())throw Error('Falha ao salvar');
  return true;
 }
@@ -111,7 +111,7 @@ function financeFields(x){
  const g=Number.isSafeInteger(x.gabrielCents)&&x.gabrielCents>=0&&x.gabrielCents<=x.cents?x.gabrielCents:null;
  const n=Number.isSafeInteger(x.installments)&&x.installments>=1&&x.installments<=48?x.installments:0;
  const quotes=Array.isArray(x.quotes)?x.quotes.filter(q=>q&&Number.isSafeInteger(q.n)&&q.n>=2&&q.n<=48&&Number.isSafeInteger(q.total)&&q.total>=x.cents&&Number.isSafeInteger(q.each)&&q.each>0).slice(0,47):[];
- return {payer,allocation,gabrielCents:g,installments:n,quotes};
+ return {payer,allocation,gabrielCents:g,installments:n,quotes,...(Number.isSafeInteger(x.billCents)&&x.billCents>=0&&x.billCents<=x.cents?{billCents:x.billCents}:{}),...(Number.isSafeInteger(x.creditCents)&&x.creditCents>=0&&x.creditCents<=x.cents?{creditCents:x.creditCents}:{}),...(x.billStatus==="pending"?{billStatus:"pending"}:{})};
 }
 function allocation(e){
  const f=financeFields(e);
@@ -123,23 +123,91 @@ function allocation(e){
  return [0,0,e.cents,0];
 }
 const money=c=>brl(c/100);
-function financeDashboard(){
- const es=state.expenses, sum=es.reduce((s,e)=>s+e.cents,0), a=es.reduce((s,e)=>s.map((v,i)=>v+allocation(e)[i]),[0,0,0,0]);
- const fixed=es.filter(e=>['confirmed-airbnb','confirmed-bus'].includes(e.sourceId||e.id)||['10-0','11-0'].includes(e.activity)).reduce((s,e)=>s+e.cents,0);
- const cats=Object.entries(es.reduce((o,e)=>(o[e.category]=(o[e.category]||0)+e.cents,o),{})).sort((a,b)=>b[1]-a[1]);
- const payLabels={titular:'Itaú titular',adicional:'Itaú adicional',pix:'Pix',outro:'Outro',beneficio:'Benefício',incerto:'Meio a confirmar'};
- const pays=Object.entries(es.reduce((o,e)=>{const p=e.payment==='benefit'?'beneficio':financeFields(e).payer;o[p]=(o[p]||0)+e.cents;return o},{}));
- const installments=es.filter(e=>financeFields(e).installments>1||['confirmed-airbnb','confirmed-bus'].includes(e.sourceId||e.id));
- const quoted=es.filter(e=>financeFields(e).quotes.length);
- const bar=(label,v)=>'<div style="margin:.7rem 0"><small>'+esc(label)+' · '+money(v)+'</small><div style="height:7px;background:#dce5e1;border-radius:8px"><div style="height:7px;background:#007669;border-radius:8px;width:'+Math.min(100,100*v/(sum||1))+'%"></div></div></div>';
- return '<section class="summary"><small>Demonstrativo de despesas · competência</small><h2>'+money(sum)+'</h2><p>Hospedagem e passagens: '+money(fixed)+'<br>Demais despesas: '+money(sum-fixed)+'<br>Benefícios: '+money(a[3])+'<br>Desembolso sem benefícios: '+money(sum-a[3])+'</p></section>'+
- '<article><h3>Por categoria</h3>'+cats.map(([k,v])=>bar(k,v)).join('')+'</article>'+
- '<article><h3>Rateio do casal</h3><p>Gabriel: <strong>'+money(a[0])+'</strong><br>Carol: <strong>'+money(a[1])+'</strong><br>A confirmar: '+money(a[2])+'<br>Benefício fora do rateio: '+money(a[3])+'</p><p><small>Se todo o pendente for dividido igualmente: Gabriel '+money(a[0]+Math.ceil(a[2]/2))+' · Carol '+money(a[1]+Math.floor(a[2]/2))+'. Não equivale a reembolso: faltam pagamentos de cada um.</small></p><p>Edite cada lançamento para corrigir responsável e meio de pagamento.</p></article>'+
- '<article><h3>Por meio de pagamento</h3>'+pays.map(([k,v])=>'<p>'+esc(payLabels[k]||k)+' · '+money(v)+'</p>').join('')+'<small>Valores das compras inteiras, não total da próxima fatura.</small></article>'+
- '<article><h3>Parcelamentos já realizados</h3>'+installments.map(e=>{const n=financeFields(e).installments||((e.sourceId||e.id)==='confirmed-airbnb'?6:5);return '<p>'+esc(e.title)+' · '+n+'x de aproximadamente '+money(Math.round(e.cents/n))+'<br><small>Total '+money(e.cents)+'; conferir centavos e primeira fatura no banco.</small></p>'}).join('')+'</article>'+
- '<article><h3>Comparar ofertas de parcelamento</h3><p>Simulações, sem contratar ou alterar os gastos.</p>'+quoted.map(e=>'<details><summary>'+esc(e.title)+' · '+money(e.cents)+'</summary>'+financeFields(e).quotes.map(q=>'<p>'+q.n+'x '+money(q.each)+' · total '+money(q.total)+' · acréscimo '+money(q.total-e.cents)+'</p>').join('')+'</details>').join('')+
- '<form id="credit-calc"><label>Fatura total (R$)<input name="bill" type="number" min="0" step=".01" required></label><label>Entrada disponível (R$)<input name="entry" type="number" min="0" step=".01" required></label><label>Valor total das parcelas oferecidas, sem entrada (R$)<input name="quote" type="number" min="0" step=".01" required></label><label>Número de parcelas<input name="n" type="number" min="1" max="48" step="1" required></label><button class="primary">Simular</button><p id="credit-result" role="status"></p></form><small>Compare CET, IOF e primeira fatura no Itaú. Evite rotativo; pagar parte sem contratação expressa pode gerar juros. Não há conexão com o banco.</small></article>';
+const finSafeInt=(v,max=1000000000)=>Number.isSafeInteger(v)&&v>=0&&v<=max;
+function safeFinance(d){
+ if(!d||!finSafeInt(d.bill)||!Array.isArray(d.accounts)||!Array.isArray(d.rows)||d.rows.length>500) return null;
+ return {date:plain(d.date)?d.date:'',due:plain(d.due)?d.due:'',close:plain(d.close)?d.close:'',bill:d.bill,previous:finSafeInt(d.previous)?d.previous:0,tripBill:finSafeInt(d.tripBill)?d.tripBill:0,pendingTrip:finSafeInt(d.pendingTrip)?d.pendingTrip:0,pendingCanoe:finSafeInt(d.pendingCanoe)?d.pendingCanoe:0,discrepancyPizza:finSafeInt(d.discrepancyPizza)?d.discrepancyPizza:0,credits:finSafeInt(d.credits)?d.credits:0,
+ accounts:d.accounts.filter(r=>plain(r.name)&&finSafeInt(r.cash)&&finSafeInt(r.installed)&&finSafeInt(r.net)).map(r=>({name:r.name,cash:r.cash,installed:r.installed,discount:Number.isSafeInteger(r.discount)?r.discount:0,net:r.net})),
+ rows:d.rows.filter(r=>safeId(r.id)&&plain(r.title)&&finSafeInt(r.cents)&&r.cents>0&&batchDate.test(r.date)&&['Gabriel','Carol'].includes(r.owner)).map(r=>({id:r.id,date:r.date,title:r.title,short:plain(r.short)?r.short:'',cents:r.cents,owner:r.owner,status:['vista-anterior','simulada','pendente'].includes(r.status)?r.status:'consultar',quotes:Array.isArray(r.quotes)?r.quotes.filter(q=>Number.isSafeInteger(q.n)&&q.n>=2&&q.n<=48&&finSafeInt(q.each)&&finSafeInt(q.total)&&q.total>=r.cents&&q.each>0).slice(0,47):[]})),
+ warnings:Array.isArray(d.warnings)?d.warnings.filter(plain).slice(0,20):[],payroll:Object.fromEntries(Object.entries(d.payroll||{}).filter(([k,v])=>safeId(k)&&finSafeInt(v)))};
 }
+const pct=(a,b)=>b?Math.round(a/b*100):0;
+const finDate=d=>String(d||'').split('-').reverse().join('/');
+const sumC=es=>es.reduce((s,e)=>s+e.cents,0);
+const finMetric=(label,value,sub='')=>'<div class="fin-metric"><small>'+esc(label)+'</small><strong>'+value+'</strong>'+(sub?'<span>'+esc(sub)+'</span>':'')+'</div>';
+const finTable=(headers,rows)=>'<div class="fin-scroll"><table class="fin-table"><thead><tr>'+headers.map((x,i)=>'<th class="'+(i?'num':'')+'">'+esc(x)+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map((c,i)=>'<td class="'+(i?'num':'')+'">'+c+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
+function finBars(items,total,max,cls=''){return '<div class="fin-bars '+cls+'">'+items.map(([k,v])=>'<div class="fin-bar"><div><span>'+esc(k)+'</span><b>'+money(v)+' <small>'+pct(v,total)+'%</small></b></div><div class="fin-track"><i style="width:'+Math.max(0,Math.min(100,v/(max||1)*100))+'%"></i></div></div>').join('')+'</div>'}
+function billPart(e){return finSafeInt(e.billCents)?e.billCents:Math.round(e.cents/(financeFields(e).installments||1))}
+const fstatus={simulada:'Oferta anterior', 'vista-anterior':'Elegível em print anterior',consultar:'Consultar no Itaú',pendente:'Aguardando lançamento'};
+let finTab='Resumo',finOwner='Gabriel',finFilter='priority';
+function financeDashboard(){
+ const es=state.expenses, total=sumC(es), fixedEs=es.filter(e=>['confirmed-airbnb','confirmed-bus'].includes(e.sourceId||e.id)||['10-0','11-0'].includes(e.activity)),fixed=sumC(fixedEs);
+ const days=Array.from({length:6},(_,i)=>{let d='2026-12-'+(11+i);return [String(11+i)+'/12',sumC(es.filter(e=>e.date===d))]});
+ const cats=Object.entries(es.reduce((o,e)=>(o[e.category]=(o[e.category]||0)+e.cents,o),{})).sort((a,b)=>b[1]-a[1]);const alloc=es.reduce((s,e)=>s.map((v,i)=>v+allocation(e)[i]),[0,0,0,0]);
+ const f=safeFinance(state.finance), benefit=alloc[3],credits=es.reduce((s,e)=>s+(finSafeInt(e.creditCents)?e.creditCents:0),0), largest=cats[0]||['—',0],peak=[...days].sort((a,b)=>b[1]-a[1])[0], installment=es.filter(e=>financeFields(e).installments>1), cardEs=es.filter(e=>['titular','adicional'].includes(financeFields(e).payer)),pending=sumC(cardEs.filter(e=>e.billStatus==='pending')),cardNow=cardEs.reduce((s,e)=>s+billPart(e),0);
+ const splitTc=[alloc[0]+Math.ceil(alloc[2]/2),alloc[1]+Math.floor(alloc[2]/2)];
+ const paidG=sumC(es.filter(e=>['titular','pix'].includes(financeFields(e).payer)))-credits, paidC=sumC(es.filter(e=>financeFields(e).payer==='adicional')), residual=total-benefit-credits-paidG-paidC;
+ const header='<section class="fin-hero"><small>11–16 DEZ · VIAGEM ENCERRADA</small><h2>Fechamento financeiro</h2><p>Quanto custou, quem assume cada despesa e o que chega à próxima fatura.</p><div class="fin-big"><small>Custo total registrado</small><strong>'+money(total)+'</strong></div><div class="fin-hero-stats"><div><small>Sem hospedagem e passagens</small><b>'+money(total-fixed)+'</b></div><div><small>Sem benefícios</small><b>'+money(total-benefit)+'</b></div></div></section>'+
+ '<div class="fin-tabs" role="group" aria-label="Visão financeira">'+['Resumo','Rateio','Fatura','Simular','Diário'].map(t=>'<button data-fin-tab="'+t+'" aria-pressed="'+(t===finTab)+'">'+t+'</button>').join('')+'</div>'+
+ (!f?'<div class="fin-note"><b>Para fechar com a fatura e os gastos finais:</b> importe o arquivo de fechamento na opção abaixo. Os dados financeiros ficam armazenados apenas neste navegador.</div>':'<div class="fin-source"><span>Dados locais · Excel de '+esc(finDate(f.date))+'</span><span>Fatura aberta</span></div>');
+ if(finTab==='Resumo')return header+
+ '<section class="fin-grid">'+finMetric('Desembolso sem benefício e crédito',money(total-benefit-credits),'Custo menos benefícios e crédito antigo')+finMetric('Média diária',money(Math.round((total-fixed)/6)),'6 dias · exclui hospedagem e passagens')+finMetric('Maior categoria',money(largest[1]),largest[0]+' · '+pct(largest[1],total)+'% do custo')+finMetric('Dia mais caro',money(peak[1]),peak[0]+' · gastos do dia')+'</section>'+
+ '<article class="fin-panel"><h3>Demonstrativo de despesas (DRE gerencial)</h3><p class="fin-caption">Competência: custo integral, inclusive compras parceladas. Não confundir com a fatura de janeiro.</p>'+finTable(['Categoria','Valor','%'],cats.map(([k,v])=>[esc(k),money(v),pct(v,total)+'%']).concat([['<b>Custo total</b>','<b>'+money(total)+'</b>','100%'],['(-) Benefícios',money(benefit),''],['(-) Crédito anterior',money(credits),''],['<b>Desembolso sem benefícios e crédito</b>','<b>'+money(total-benefit-credits)+'</b>','']]))+'</article>'+
+ '<article class="fin-panel"><h3>Onde o dinheiro foi</h3><p class="fin-caption">'+esc(largest[0])+' concentra '+pct(largest[1],total)+'% do total; hospedagem e passagens somam '+pct(fixed,total)+'%.</p>'+finBars(cats,total,largest[1])+'</article>'+
+ '<article class="fin-panel"><h3>Gasto por dia de viagem</h3><p class="fin-caption">Comparação dos seis dias; não inclui passagens e hospedagem compradas antes da viagem.</p>'+finBars(days,total-fixed,peak[1],'daily')+'</article>'+
+ '<article class="fin-panel"><h3>Do custo à fatura</h3>'+finTable(['Recorte','Valor'],[['Custo registrado',money(total)],['Benefícios e Pix / demais meios',money(total-sumC(cardEs))],['Compras no cartão (valor integral)',money(sumC(cardEs))],['Parcelas futuras e crédito anterior',money(sumC(cardEs)-cardNow)],['<b>Cartão · janeiro previsto</b>','<b>'+money(cardNow)+'</b>'],['↳ ainda não lançado',money(pending)]])+'<p class="fin-caption">Aproximação a partir das primeiras parcelas efetivas quando conhecidas. Valores de outras compras não pertencem à viagem.</p></article>'+
+ '<article class="fin-panel"><h3>Maiores despesas</h3>'+finBars([...es].sort((a,b)=>b.cents-a.cents).slice(0,6).map(e=>[e.title,e.cents]),total,Math.max(1,...es.map(e=>e.cents)))+'</article>'+
+ (f?'<article class="fin-panel"><h3>Conciliação e pendências</h3><ul>'+f.warnings.map(w=>'<li>'+esc(w)+'</li>').join('')+'</ul></article>':'');
+ if(finTab==='Rateio')return header+'<section class="fin-grid">'+finMetric('Gabriel · já atribuído',money(alloc[0]))+finMetric('Carol · já atribuído',money(alloc[1]))+finMetric('A decidir',money(alloc[2]))+finMetric('Benefícios fora do rateio',money(benefit))+'</section>'+
+ '<article class="fin-panel"><h3>Rateio confirmado e a decidir</h3><div class="fin-stack">'+[alloc[0],alloc[1],alloc[2],benefit].map((v,i)=>'<i style="width:'+pct(v,total)+'%;background:'+['#18665e','#84a68b','#dba451','#d9d8ce'][i]+'"></i>').join('')+'</div>'+finTable(['Responsabilidade','Valor'],[['Gabriel',money(alloc[0])],['Carol',money(alloc[1])],['Pendente: decidir individual / casal',money(alloc[2])],['Benefício',money(benefit)]])+'</article>'+
+ '<article class="fin-panel"><h3>Cenário: dividir o que falta em 50/50</h3>'+finTable(['Pessoa','Cota total'],[['Gabriel',money(splitTc[0])],['Carol',money(splitTc[1])]])+'<p class="fin-caption">Respeita consumos individuais e os ingressos com preços diferentes. Não divide benefícios. Combustível do crédito anterior continua como custo; o pagamento dos cartões é separado do rateio.</p></article>'+
+ '<article class="fin-panel"><h3>Quem adiantou as despesas</h3>'+finTable(['Origem do pagamento','Valor integral'],[['Gabriel (cartão titular + Pix, líquido de crédito anterior)',money(paidG)],['Carol (adicional)',money(paidC)],['Benefício / crédito anterior',money(benefit+credits)],['Outros meios a confirmar',money(Math.max(0,residual))]])+
+ '<p class="fin-note">Estimativa de compensação: '+money(Math.max(0,splitTc[1]-paidC))+' de Carol para Gabriel, se ela assumir integralmente as compras do próprio adicional, se o que falta for 50/50 e se não houve outros Pix entre vocês. Não some isso automaticamente à devolução da fatura.</p></article>'+
+ '<article class="fin-panel"><h3>Itens cujo rateio falta decidir</h3>'+es.filter(e=>allocation(e)[2]).map(e=>'<div class="fin-item"><div><b>'+esc(e.title)+'</b><small>'+finDate(e.date)+'</small></div><b>'+money(e.cents)+'</b>'+action('Editar','edit',e.id)+'</div>').join('')+'</article>';
+ if(finTab==='Fatura')return header+(f?'<section class="fin-grid">'+finMetric('Fatura aberta',money(f.bill),'Vence '+finDate(f.due))+finMetric('Projeção mínima',money(f.bill+f.pendingTrip),'Inclui dia 16; não inclui outras autorizações')+finMetric('Viagem no Itaú',money(cardNow),money(pending)+' aguardando lançamento')+finMetric('Saldo anterior',money(f.previous),'Fatura anterior menos pagamentos')+'</section>'+
+ '<article class="fin-panel"><h3>Cartões e despesas à vista</h3>'+finTable(['Cartão','À vista','Parceladas','Líquido'],f.accounts.map(a=>[esc(a.name),money(a.cash),money(a.installed),money(a.net)]))+'<p class="fin-caption">Líquidos consideram descontos de cada cartão. A fatura geral inclui '+money(f.previous)+' de saldo anterior. Reembolsos devem ser confirmados.</p></article>':'')+
+ '<article class="fin-panel"><h3>Parcelas já contratadas · viagem</h3>'+finTable(['Compra','Total','Janeiro','Futuro'],installment.map(e=>[esc(e.title)+' · '+financeFields(e).installments+'x',money(e.cents),money(billPart(e)),money(e.cents-billPart(e))]))+'<p class="fin-caption">Primeiras parcelas conferidas na exportação. Demais parcelas e eventuais centavos dependem do banco.</p></article>'+(f?finCandidates(f):'')+
+ '<article class="fin-panel"><h3>Compras à vista — conferir</h3><p>Os registros de compra não indicam se a oferta está disponível. Consulte no app Itaú antes do fechamento e registre valor de parcela, CET e início de cobrança na aba Simular.</p></article>';
+ if(finTab==='Simular')return header+(f?finSimulator(f):'<article class="fin-panel"><h3>Importe o fechamento</h3><p>As compras e ofertas individuais ficarão disponíveis após a importação.</p></article>')+
+ '<article class="fin-panel"><h3>Calculadora de oferta da fatura</h3><form id="credit-calc"><label>Fatura (R$)<input name="bill" type="number" min="0" step=".01" required></label><label>Entrada (R$)<input name="entry" type="number" min="0" step=".01" required></label><label>Total de parcelas da oferta, excluindo entrada (R$)<input name="quote" type="number" min="0" step=".01" required></label><label>Quantidade de parcelas<input name="n" type="number" min="1" max="48" step="1" required></label><button class="primary">Calcular</button><p id="credit-result" role="status"></p></form></article>';
+ return header+expenseDays();
+}
+function finCandidates(f){
+ const rows=f.rows.filter(r=>r.owner===finOwner&&(finFilter==='all'||r.status!=='consultar'||r.cents>=6000)).sort((a,b)=>b.cents-a.cents);
+ return '<article class="fin-panel"><h3>Checklist de compras à vista</h3><div class="fin-tabs"><button data-fin-owner="Gabriel" aria-pressed="'+(finOwner==='Gabriel')+'">Gabriel</button><button data-fin-owner="Carol" aria-pressed="'+(finOwner==='Carol')+'">Carol</button><button data-fin-filter="'+(finFilter==='all'?'priority':'all')+'">'+(finFilter==='all'?'Ver prioritárias':'Ver todas')+'</button></div><p class="fin-caption">'+rows.length+' compras · '+money(sumC(rows))+' · ordens por valor. Elegibilidade anterior não garante oferta atual.</p>'+rows.map(r=>'<div class="fin-item"><div><b>'+esc(r.short||r.title)+'</b><small>'+esc(r.short?r.title:'')+' '+finDate(r.date)+' · '+fstatus[r.status]+'</small></div><b>'+money(r.cents)+'</b><button data-fin-quote="'+esc(r.id)+'">Simular</button></div>').join('')+'</article>';
+}
+function finSimulator(f){
+ const cfg=state.finPlan||{}, sel=cfg.quotes||{}, payroll=f.payroll, entries=f.rows.filter(r=>r.quotes.length||sel[r.id]);
+ const options=entries.map(r=>'<div class="fin-item"><div><b>'+esc(r.short||r.title)+'</b><small>'+money(r.cents)+' · '+(r.quotes.length?'Oferta registrada anteriormente':'Oferta manual')+'</small></div><select aria-label="Parcelas para '+esc(r.title)+'" data-fin-select="'+esc(r.id)+'"><option value="">Não parcelar</option>'+r.quotes.map(q=>'<option value="'+q.n+'" '+(sel[r.id]?.n===q.n?'selected':'')+'>'+q.n+'x '+money(q.each)+'</option>').join('')+(sel[r.id]&&!r.quotes.some(q=>q.n===sel[r.id].n)?'<option selected value="'+sel[r.id].n+'">'+sel[r.id].n+'x '+money(sel[r.id].each)+' (manual)</option>':'')+'</select><button data-fin-quote="'+esc(r.id)+'">Editar</button></div>').join('');
+ const field=(k,label,hint='')=>'<label>'+label+'<input data-fin-input="'+k+'" type="number" min="0" step=".01" placeholder="0,00" value="'+(finSafeInt(cfg[k])?cfg[k]/100:'')+'">'+(hint?'<small>'+hint+'</small>':'')+'</label>';
+ const due=f.bill+f.pendingTrip;
+ return '<article class="fin-panel"><h3>1. Caixa disponível até o vencimento</h3><p class="fin-caption">Adiantamento '+money(payroll.advance||0)+' (canoa '+money(payroll.canoeFromAdvance||0)+'); 13º '+money(payroll.thirteenth||0)+' em 18/12; devolução antiga da Carol '+money(payroll.oldCarol||0)+'. Informe o que estará realmente livre; não conte o adiantamento duas vezes.</p>'+
+ '<div class="fin-inputs">'+field('cash','Saldo próprio livre hoje')+field('income','Entradas próprias ainda a receber')+field('additional','Repasses dos adicionais até 12/01')+field('reserve','Reservar contas e despesas essenciais')+field('latestBill','Fatura prevista (substituir se atualizada)','Padrão: '+money(due))+'</div><p class="fin-note">Consórcio '+money(payroll.consortium||0)+' · reserva prevista em dezembro '+money(payroll.consortiumReserve||0)+' · psiquiatra '+money(payroll.psychiatrist||0)+'. O adiantamento de janeiro ocorre depois do vencimento do cartão.</p><div id="fin-cash-result"></div></article>'+
+ '<article class="fin-panel"><h3>2. Escolher parcelamentos individuais</h3><p class="fin-caption">Ofertas anteriores são referência, não contratação. Para adicionar outras, use o checklist da Fatura.</p>'+options+'<label>Quando entra a primeira parcela?<select data-fin-first><option value="same" '+(cfg.first!=='next'?'selected':'')+'>Na fatura de janeiro (conservador)</option><option value="next" '+(cfg.first==='next'?'selected':'')+'>Na próxima fatura (somente se confirmado)</option></select></label><div id="fin-individual-result"></div></article>'+
+ '<article class="fin-panel"><h3>3. Comparar três estratégias</h3><p class="fin-caption">Para cada alternativa, simule no Itaú o saldo indicado e informe o total das parcelas da oferta, sem a entrada, e o prazo. Custo calculado pelo total, já incluindo juros e IOF se a oferta os incluir.</p><div class="fin-inputs">'+field('billTotal','Oferta só fatura — total das parcelas')+field('billN','Oferta só fatura — prazo em meses')+field('mixTotal','Oferta combinada — total das parcelas')+field('mixN','Oferta combinada — prazo em meses')+'</div><div id="fin-compare"></div><p class="fin-caption">Escolha o menor custo total entre as opções que cabem também nos próximos meses. Não pague uma entrada avulsa antes de confirmar a contratação. Não inclui novas compras futuras.</p></article>';
+}
+function calcFin(){
+ const f=safeFinance(state.finance);if(!f)return;const c=state.finPlan||{}, due=c.latestBill||f.bill+f.pendingTrip, available=Math.max(0,(c.cash||0)+(c.income||0)+(c.additional||0)-(c.reserve||0)),entry=Math.min(due,available),gap=Math.max(0,due-entry);
+ const qs=Object.entries(c.quotes||{}).map(([id,q])=>({r:f.rows.find(r=>r.id===id),q})).filter(x=>x.r&&x.q&&x.q.total>=x.r.cents&&x.r.status!=='pendente'), principal=qs.reduce((s,x)=>s+x.r.cents,0),first=qs.reduce((s,x)=>s+(c.first==='next'?0:x.q.each),0),charge=qs.reduce((s,x)=>s+x.q.total-x.r.cents,0),relief=principal-first,newBill=Math.max(0,due-relief),mixEntry=Math.min(newBill,available),mixGap=Math.max(0,newBill-mixEntry),next=qs.reduce((s,x)=>s+x.q.each,0);
+ const alone=document.querySelector('#fin-cash-result'),ind=document.querySelector('#fin-individual-result'),cmp=document.querySelector('#fin-compare');
+ if(alone)alone.innerHTML=finMetric('Entrada máxima informada',money(entry),'Saldo a financiar antes de parcelar: '+money(gap));
+ if(ind)ind.innerHTML=finTable(['Compras escolhidas','Valor'],[['Principal selecionado',money(principal)],['Redução da fatura de janeiro',money(relief)],['Encargos individuais',money(charge)],['Fatura após conversão',money(newBill)],['Saldo ainda sem cobertura',money(mixGap)],['Novas parcelas mensais (início)',money(next)]]);
+ if(cmp){
+ const offer=(total,n,principal)=>finSafeInt(total)&&total>=principal&&n>=100&&n<=4800&&n%100===0?{fee:total-principal,each:Math.round(total/(n/100))}:null;
+ const a=offer(c.billTotal,c.billN,gap),m=offer(c.mixTotal,c.mixN,mixGap);
+ const op=[['Só compras individuais',mixGap===0?'Cabe na entrada':'Faltam '+money(mixGap),money(charge),money(next)],['Só fatura',money(gap),a?money(a.fee):'Falta oferta',a?money(a.each):'—'],['Compras + fatura',money(mixGap),m?money(charge+m.fee):mixGap===0?money(charge):'Falta oferta',m?money(m.each+next):mixGap===0?money(next):'—']];
+ cmp.innerHTML=finTable(['Estratégia','Saldo','Encargos totais','Nova parcela/mês'],op);
+ }
+}
+function editFinQuote(id){
+ const f=safeFinance(state.finance),r=f?.rows.find(x=>x.id===id);if(!r)return;
+ const current=state.finPlan?.quotes?.[id]||{};editor.innerHTML='<form><h2>Oferta individual</h2><p>'+esc(r.short||r.title)+' · '+money(r.cents)+'</p>'+(r.status==='pendente'?'<p class="fin-note">Aguardar processamento e confirmação da elegibilidade.</p>':'')+
+ '<label>Prazo (meses)<input name="n" type="number" min="2" max="48" required value="'+(current.n||'')+'"></label><label>Valor de cada parcela (R$)<input name="each" type="number" min=".01" step=".01" required value="'+(current.each?current.each/100:'')+'"></label><label>Total da oferta (R$)<input name="total" type="number" min=".01" step=".01" required value="'+(current.total?current.total/100:'')+'"></label><label>CET anual informado (%) — opcional<input name="cet" type="number" min="0" step=".01" value="'+(current.cet||'')+'"></label><p id="fin-error" role="status"></p><div class="actions"><button class="primary">Salvar simulação</button><button type="button" data-op="close">Cancelar</button></div></form>';
+ editor.querySelector('form').onsubmit=ev=>{ev.preventDefault();const d=Object.fromEntries(new FormData(ev.target)),q={n:Number(d.n),each:Math.round(Number(d.each)*100),total:Math.round(Number(d.total)*100),cet:Number(d.cet)||0};if(q.total<r.cents||Math.abs(q.total-q.each*q.n)>q.n){editor.querySelector('#fin-error').textContent='Confira total e parcelas da oferta.';return}state.finPlan=state.finPlan||{};state.finPlan.quotes=state.finPlan.quotes||{};state.finPlan.quotes[id]=q;save();editor.close();finTab='Simular';render()};editor.showModal();
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-fin-tab],[data-fin-owner],[data-fin-filter],[data-fin-quote]');if(!b)return;if(b.dataset.finQuote){editFinQuote(b.dataset.finQuote);return}if(b.dataset.finTab)finTab=b.dataset.finTab;if(b.dataset.finOwner)finOwner=b.dataset.finOwner;if(b.dataset.finFilter)finFilter=b.dataset.finFilter;render()});
+document.addEventListener('input',e=>{let k=e.target.dataset.finInput;if(!k)return;state.finPlan=state.finPlan||{};if(e.target.value==='')delete state.finPlan[k];else state.finPlan[k]=Math.max(0,Math.round(Number(e.target.value)*100));save();calcFin()});
+document.addEventListener('change',e=>{if(e.target.matches('[data-fin-first]')){state.finPlan=state.finPlan||{};state.finPlan.first=e.target.value;save();calcFin()}if(e.target.matches('[data-fin-select]')){const id=e.target.dataset.finSelect,r=safeFinance(state.finance)?.rows.find(x=>x.id===id);state.finPlan=state.finPlan||{};state.finPlan.quotes=state.finPlan.quotes||{};if(!e.target.value)delete state.finPlan.quotes[id];else{const q=r?.quotes.find(x=>x.n===Number(e.target.value));if(q)state.finPlan.quotes[id]=q}save();calcFin()}});
 function expenseDays(){
  const trip=state.expenses.filter(e=>e.date>='2026-12-10'&&e.date<='2026-12-16'), amount=trip.reduce((n,e)=>n+e.cents,0), benefit=trip.filter(e=>e.payment==='benefit').reduce((n,e)=>n+e.cents,0);
  const days=[...new Set(state.expenses.map(e=>e.date))].sort();
@@ -332,6 +400,7 @@ function render(){
  document.querySelector('#countdown').textContent=countdown(today);
  nav.innerHTML=['Hoje','Roteiro','Closet','Reservas','Gastos'].map(s=>'<button data-op="screen" data-id="'+s+'" aria-pressed="'+(s===screen)+'">'+s+'</button>').join('');
  if(screen==='Closet'){renderCloset();return}
+ if(screen==='Hoje'&&today>'2026-12-16'){main.innerHTML='<section class="today"><small>11–16 de dezembro de 2026</small><h2>Viagem encerrada</h2><p>Revejam o roteiro, o diário e as despesas do casal.</p><div class="actions">'+action('Fechamento financeiro','screen','Gastos')+action('Rever roteiro','screen','Roteiro')+'</div></section>';return}
  if(screen==='Hoje'){
   const inTrip=itinerary.some(([d])=>today==='2026-12-'+d);
   const d=inTrip?today.slice(-2):'11';
@@ -356,8 +425,8 @@ function render(){
  if(screen==='Comida')main.innerHTML='<h2>Almoços e jantares</h2>'+itinerary.map(([d,w])=>{const items=all.filter(a=>a.date.endsWith('-'+d)&&a.category==='Comida');return items.length?'<h3>'+w+' '+d+'/12</h3>'+items.map(card).join(''):''}).join('');
  if(screen==='Reservas')main.innerHTML='<h2>Reservas e ingressos</h2>'+reservations.map(([id,price,title,note])=>{const a=all.find(x=>x.id===id);const status=state.bookings[id]||'A confirmar';return '<article><small>'+a.date.slice(-2)+'/12 · '+status+'</small><h3>'+title+'</h3><p>'+note+(price?' '+brl(price)+' para dois.':'')+'</p><div class="actions">'+link('Consultar',a.link)+route('Abrir rota no Google Maps',map(a.place))+action('Alterar status','booking',id)+action('Registrar gasto','expense',id)+'</div></article>'}).join('');
  if(screen==='Gastos'){
- main.innerHTML='<h2>Gastos da viagem</h2>'+financeDashboard()+'<div class="actions">'+action('Registrar gasto','expense')+action('Exportar backup','backup')+action('Importar gastos ou backup','restore')+'</div>'+expenseDays()+'<input hidden id="restore" type="file" accept=".json,application/json">';
- document.querySelector('#credit-calc').onsubmit=ev=>{ev.preventDefault();const d=Object.fromEntries(new FormData(ev.target));const b=Math.round(Number(d.bill)*100),en=Math.round(Number(d.entry)*100),q=Math.round(Number(d.quote)*100),n=Number(d.n),r=document.querySelector('#credit-result');if(en>b||q<b-en||n<1||n>48||!Number.isInteger(n)){r.textContent='Confira entrada, total das parcelas e prazo.';return}r.textContent='Saldo a financiar: '+money(b-en)+' · '+n+'x de aproximadamente '+money(Math.round(q/n))+' · custo total com entrada: '+money(en+q)+' · encargos: '+money(en+q-b);};
+ main.innerHTML=financeDashboard()+'<div class="actions fin-actions">'+action('Registrar gasto','expense')+action('Exportar backup','backup')+action('Importar fechamento ou backup','restore')+'</div><input hidden id="restore" type="file" accept=".json,application/json">';calcFin();
+ if(document.querySelector('#credit-calc'))document.querySelector('#credit-calc').onsubmit=ev=>{ev.preventDefault();const d=Object.fromEntries(new FormData(ev.target));const b=Math.round(Number(d.bill)*100),en=Math.round(Number(d.entry)*100),q=Math.round(Number(d.quote)*100),n=Number(d.n),r=document.querySelector('#credit-result');if(en>b||q<b-en||n<1||n>48||!Number.isInteger(n)){r.textContent='Confira entrada, total das parcelas e prazo.';return}r.textContent='Saldo a financiar: '+money(b-en)+' · '+n+'x de aproximadamente '+money(Math.round(q/n))+' · custo total com entrada: '+money(en+q)+' · encargos: '+money(en+q-b);};
  }
 }
 function download(name,data,type){const url=URL.createObjectURL(new Blob([data],{type}));const a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
@@ -431,7 +500,7 @@ document.addEventListener('change',async e=>{
   if(d.kind==='guarapari-expenses-v1'){if(!validBatch(d))throw Error();if(state.importedBatches?.[d.id]===true){alert('Estes gastos já foram importados.')}else if(confirm('Adicionar '+d.expenses.length+' registros sem apagar os atuais?')){mergeBatch(d);screen='Gastos';render()}e.target.value='';return}
   if(d.version!==1||!d.done||!d.bookings||!Array.isArray(d.expenses)||!d.expenses.every(x=>x&&Number.isSafeInteger(x.cents)&&x.cents>0&&['id','title','date','category','note'].every(k=>typeof x[k]==='string')))throw Error();
   if(confirm('Substituir os registros deste aparelho pelo backup?')){
-   state={done:Object.fromEntries(all.map(a=>[a.id,d.done[a.id]===true])),bookings:Object.fromEntries(reservations.map(([id])=>[id,['Reservado','Pago','Concluído'].includes(d.bookings[id])?d.bookings[id]:'A confirmar'])),expenses:d.expenses.map((x,i)=>({...x,id:'import-'+i})),confirmedPurchasesV1:d.confirmedPurchasesV1===true,importedBatches:d.importedBatches||{},activityNotes:d.activityNotes||{}};seedPurchases();applyLocalActivities();save();render()
+   state={done:Object.fromEntries(all.map(a=>[a.id,d.done[a.id]===true])),bookings:Object.fromEntries(reservations.map(([id])=>[id,['Reservado','Pago','Concluído'].includes(d.bookings[id])?d.bookings[id]:'A confirmar'])),expenses:d.expenses.map((x,i)=>({...x,id:'import-'+i})),confirmedPurchasesV1:d.confirmedPurchasesV1===true,importedBatches:d.importedBatches||{},activityNotes:d.activityNotes||{},finance:safeFinance(d.finance),finPlan:d.finPlan||{}};seedPurchases();applyLocalActivities();save();render()
   }
  }catch{alert('Arquivo de backup inválido.')}
  e.target.value=''
@@ -453,4 +522,5 @@ importFromLink();
 window.addEventListener('hashchange',()=>{importFromLink();render()});
 render();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
+
 
